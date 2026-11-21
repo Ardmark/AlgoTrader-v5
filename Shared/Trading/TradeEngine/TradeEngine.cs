@@ -1117,7 +1117,7 @@ namespace AlgoTrader.Shared
             #region Calculate stop and take profit prices
 
             //need the closest of the current stop or opposing trade. If neither found, use the minimum stop value
-            double stopPercent = GetValueForTimeframe(STOP_MIN_VALUE);
+            double stopPercent = GetValueForTimeframe(STOP_MAX_VALUE);
             double stopPrice = 0;
 
             //get the existing line break stop if it exists
@@ -1223,8 +1223,8 @@ namespace AlgoTrader.Shared
             #region Place order
 
             Order.TradeExchangeStatus = Entry.TradeExchangeStatus = TradeExchangeStatus.ENTERING_ON_EXCHANGE;
-
-            LogTrades.WriteLine($"Placing buy order of {tradeAmountBase}, at {DateTime.Now}");
+            var s = Entry.Position == TradePosition.LONG ? "buy" : "sell";
+            LogTrades.WriteLine($"Placing {s} order of {tradeAmountBase}, at {DateTime.Now}");
 
             bool accepted = SendEntry(tradeAmountBase, lastQuoteValue, out double averagePrice, out double executedQuantity);
             if (!accepted)
@@ -1589,7 +1589,19 @@ namespace AlgoTrader.Shared
                 LogTrades.WriteLine($"Stop quantity was zero, Stop not yet set, setting Stop...");
             }
 
-            if (Stop.TradeExchangeStatus == TradeExchangeStatus.ENTERING_ON_EXCHANGE)
+            if (Stop.TradeExecutionStatus == TradeExecutionStatus.EXCHANGE_NOT_SYNCHED)
+            {
+                if (SendStopToExchange_Synchronised(true)) //try to remove OCO first
+                {
+                    Stop.TradeExchangeStatus = TakeProfit.TradeExchangeStatus = TradeExchangeStatus.ENTERED_ON_EXCHANGE;
+                    Stop.TradeExecutionStatus = TakeProfit.TradeExecutionStatus = TradeExecutionStatus.OK;
+                }
+                else
+                {
+                    LogConnection.WriteLine("WARNING - OCO order NOT accepted.");
+                }
+            }
+            else if (Stop.TradeExchangeStatus == TradeExchangeStatus.ENTERING_ON_EXCHANGE)
             {
                 //trade is entering, run synchronously and allow enclosing InitForDataContext() to save changes
                 Stop.TradeExecutionStatus = TakeProfit.TradeExecutionStatus = TradeExecutionStatus.EXCHANGE_NOT_SYNCHED;

@@ -31,6 +31,8 @@ namespace AlgoTrader.Shared
         public const string STOP_PRICE = "stopPrice";
         public const string STOP_CLIENT_ORDER_ID = "stopClientOrderId";
         public const string LIMIT_CLIENT_ORDER_ID = "limitClientOrderId";
+        public const string STOP_LIMIT_TIME_IN_FORCE = "stopLimitTimeInForce";
+        public const string GTC = "GTC";
         public const string IS_ISOLATED = "isIsolated";
         public const string AUTO_REPAY_AT_CANCEL = "autoRepayAtCancel";
         public const string SIDE_EFFECT_TYPE = "sideEffectType";
@@ -251,6 +253,12 @@ namespace AlgoTrader.Shared
             string sideValue = string.Empty;
             string sideEffectType = string.Empty;
 
+            //need to calculate the belowTriggerPrice for the stop loss order, this is the price at which the stop loss will trigger and become a limit maker order
+            //this will be an arbitrary 10% below the stop price, so an order will be placed for an immediate (long) sell
+            // the only issue with this is it does not limit the price you will get, which is correct for a limit buy order in a long position,
+            // but this is just a market (long) sell so the same result will happen.
+
+            var belowTriggerPrice = Math.Round(MainObj.GetStopPriceFromPercent(belowPrice, 10, position), 2);
             switch (position)
             {
                 case TradePosition.LONG:
@@ -259,11 +267,11 @@ namespace AlgoTrader.Shared
                     break;
                 case TradePosition.SHORT:
                     sideValue = BUY;
-                    sideEffectType = MARGIN_BUY;
+                    sideEffectType = AUTO_REPAY;// MARGIN_BUY; - not sure but when a short closes on the exchange it leaves a USDT balance with MARGIN_BUY
                     break;
             }
                     
-            LogTrades.WriteLine($"OCO data: {SYMBOL}={symbolName}, {SIDE}={sideValue}, {QUANTITY}={orderQuantity}, {PRICE}={abovePrice}, {STOP_PRICE}={belowPrice}, {STOP_CLIENT_ORDER_ID}={stopId}, {LIMIT_CLIENT_ORDER_ID}={TPId}, {SIDE_EFFECT_TYPE}={sideEffectType}");
+            //LogTrades.WriteLine($"OCO data: {SYMBOL}={symbolName}, {SIDE}={sideValue}, {QUANTITY}={orderQuantity}, {PRICE}={abovePrice}, {STOP_PRICE}={belowPrice}, {STOP_CLIENT_ORDER_ID}={stopId}, {LIMIT_CLIENT_ORDER_ID}={TPId}, {SIDE_EFFECT_TYPE}={sideEffectType}");
             return new Dictionary<string, string>
             {
                 { SYMBOL, symbolName},
@@ -275,13 +283,17 @@ namespace AlgoTrader.Shared
                 //{ BELOW_TYPE, STOP_LOSS},  
                 //{ BELOW_STOP_PRICE, belowPrice.ToString()},
                 //{ BELOW_CLIENT_ORDER_ID, stopId },
-                { PRICE, abovePrice.ToString() }, 
-                { STOP_PRICE, belowPrice.ToString() },
+
+                { PRICE,            abovePrice.ToString() }, 
+                { STOP_PRICE,       belowPrice.ToString() }, 
+                { STOP_LIMIT_PRICE, belowTriggerPrice.ToString() }, //optional but presumably price would need to rise back above this to trigger the stop.
+
                 { STOP_CLIENT_ORDER_ID, stopId },
                 { LIMIT_CLIENT_ORDER_ID, TPId },
 
-                {SIDE_EFFECT_TYPE, sideEffectType},
-                {IS_ISOLATED, TRUE }
+                { SIDE_EFFECT_TYPE, sideEffectType},
+                { IS_ISOLATED, TRUE },
+                { STOP_LIMIT_TIME_IN_FORCE, GTC }
             };
         }
         
@@ -518,16 +530,39 @@ namespace AlgoTrader.Shared
                     {
                         message += "OPEN ORDERS:\n";
                         var side = openOrders[0].Side;
-                        var price = openOrders[0].Side == BUY ? openOrders[0].Price : openOrders[0].StopPrice;
-                        var type = openOrders[0].Type;
+                        var price = openOrders[0].Type == "STOP_LOSS_LIMIT" ? openOrders[0].StopPrice : openOrders[0].Price; //one or the other will be set
+                        string type;
+                        switch (openOrders[0].Type)
+                        {
+                            case "STOP_LOSS_LIMIT":
+                                type = "Stop Loss";
+                                break;
+                            case "LIMIT_MAKER":
+                                type = "Limit Maker";
+                                break;
+                            default:
+                                type = openOrders[0].Type;
+                                break;
+                        }
 
-                        message += $"{type}, {side}@{price} \n";
+                        message += $"{type}:\t{side} @ {price:F2} \n";
                         if (openOrders.Count > 1)
                         {
                             side = openOrders[1].Side;
-                            price = openOrders[1].Side == BUY ? openOrders[1].StopPrice : openOrders[1].Price;
-                            type = openOrders[1].Type;
-                            message += $"{type}, {side}@{price} \n";
+                            price = openOrders[1].Type == "STOP_LOSS_LIMIT" ? openOrders[1].StopPrice : openOrders[1].Price; //one or the other will be set
+                            switch (openOrders[1].Type)
+                            {
+                                case "STOP_LOSS_LIMIT":
+                                    type = "Stop Loss";
+                                    break;
+                                case "LIMIT_MAKER":
+                                    type = "Limit Maker";
+                                    break;
+                                default:
+                                    type = openOrders[1].Type;
+                                    break;
+                            }
+                            message += $"{type}:\t{side} @ {price:F2} \n";
                         }
                     }
                     else

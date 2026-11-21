@@ -253,12 +253,12 @@ namespace AlgoTrader.Shared
                                     //Trade set so this is an order line
 
                                     var basePrice = tradeEngine.currentDataItem.Close;
-                                    (var price, _) = this.GetPriceAtTime(tradeEngine.currentDataItem.Timestamp, true);
+                                    (var price, _) = GetPriceAtTime(tradeEngine.currentDataItem.Timestamp, true);
 
                                     var v = MainObj.GetPriceDiff(basePrice, price, order.Position) * 100; //cannot be wrong side of price
 
                                     isClose = Math.Abs(v) < TradeEngine.STOPLINE_MIN_VALUE;
-                                    isWrongSide = order.Position == TradePosition.LONG ? v >= 0 : v < 0;
+                                    isWrongSide = order.Position == TradePosition.SHORT ? v >= 0 : v < 0;
                                     if (!isWrongSide)
                                     {
                                         //check if order line moved to wrong side of stop
@@ -271,13 +271,18 @@ namespace AlgoTrader.Shared
                                             v = MainObj.GetPriceDiff(basePrice, price, order.Position) * 100; //cannot be wrong side of price
 
                                             isClose = Math.Abs(v) < TradeEngine.STOPLINE_MIN_VALUE;
-                                            isWrongSide = order.Position == TradePosition.LONG ? v < 0 : v >= 0;
+                                            //isWrongSide = order.Position == TradePosition.LONG ? v < 0 : v >= 0;
                                         }
                                     }
                                 }
                                 else
                                 {
-                                    (isClose, isWrongSide) = tradeEngine.CanSetStop(0, orderLine, this, Stop.Position, Stop.Action, entry != null);// CanSetTrade(this, orderLine, order.Price, order.Action, entry, order.Position);
+                                    // Stop set so this is on a stop line
+                                    var hasEntered = entry != null;
+                                    (var stopPrice, _) = GetPriceAtTime(tradeEngine.currentDataItem.Timestamp, true);
+                                    (var orderPrice, _) = hasEntered ? (tradeEngine.currentDataItem.Close, true) : orderLine.GetPriceAtTime(tradeEngine.currentDataItem.Timestamp, true);
+
+                                    (isClose, isWrongSide) = tradeEngine.CanSetStop(0, orderPrice, stopPrice, Stop.Position, Stop.Action, entry != null);// CanSetTrade(this, orderLine, order.Price, order.Action, entry, order.Position);
 
                                 }
                                 bool canSetStop = true;
@@ -321,6 +326,10 @@ namespace AlgoTrader.Shared
                                 {
                                     SetLineStartAndEnd(order_entry);
                                     tradeEngine.UpdateUIList(chartLine);
+                                    if (Stop != null && Stop.ItemStatus == TradeItemStatus.OPEN && Stop.GlobalStatus == TradeGlobalStatus.ACTIVE && Stop.TradeExchangeStatus == TradeExchangeStatus.ENTERED_ON_EXCHANGE)
+                                    {
+                                        tradeEngine.SetStopOnExchange_Synchronised();
+                                    }
                                 }
                                 MainObj.DrawCurrentDispatcher(true);
                             }                                    

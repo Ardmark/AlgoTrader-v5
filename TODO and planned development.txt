@@ -14,3 +14,4 @@ Run across multiple exchanges simultaneously, with a single account, to mitigate
 Alerts via email and SMS
 Improved trading indicators
 Client / server architecture so the server can run remotely and the client through a web browser. This is a major change and will require substantial UI assistance to build the system for web access. This will allow for better mobile access.
+

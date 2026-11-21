@@ -19,6 +19,7 @@ namespace AlgoTrader.Shared.Interfaces
         public Task<JsonNode> CancelOpenOrdersAsync(IDictionary<string, string> query, CancellationToken cancellationToken = default);
         public Task<JsonNode> NewOcoAsync(IDictionary<string, string> query, CancellationToken cancellationToken = default);
         public Task<JsonNode> OpenOrdersAsync(IDictionary<string, string> query, CancellationToken cancellationToken = default);
+        public Task<JsonNode> OpenOrderListAsync(IDictionary<string, string> query, CancellationToken cancellationToken = default);
         public Task<JsonNode> CancelOrderListAsync(IDictionary<string, string> query, CancellationToken cancellationToken = default);
         public Task<JsonNode> ExchangeInfoAsync(CancellationToken cancellationToken = default);
         public Task<JsonNode> TickerPriceAsync(string symbol = null, CancellationToken cancellationToken = default);

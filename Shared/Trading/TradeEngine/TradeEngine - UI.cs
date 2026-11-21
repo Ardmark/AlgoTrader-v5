@@ -592,7 +592,12 @@ namespace AlgoTrader.Shared
                 MainObj.TradeStatusChanged(this);
             }
 
-            (bool isClose, bool isWrongSide) = CanSetStop(price, orderLine, chartLine, order.Position, tradeAction, entry != null);// CanSetTrade(chartLine, orderLine, price, tradeAction, entry, order.Position);
+
+            var hasEntered = entry != null;
+            (var stopPrice, _) = chartLine == null ? (price, true) : chartLine.GetPriceAtTime(currentDataItem.Timestamp, true);
+            (var orderPrice, _) = hasEntered ? (currentDataItem.Close, true) : orderLine.GetPriceAtTime(currentDataItem.Timestamp, true);
+
+            (bool isClose, bool isWrongSide) = CanSetStop(price, orderPrice, stopPrice, order.Position, tradeAction, entry != null);// CanSetTrade(chartLine, orderLine, price, tradeAction, entry, order.Position);
 
             bool canSetStop = true;
             if (isWrongSide)
@@ -1166,15 +1171,12 @@ namespace AlgoTrader.Shared
         }
 
         //will use supplied price (i.e. setting a stop at an arbitrary price) or will take that from orderline instead if supplied
-        internal (bool, bool) CanSetStop(double price, _ChartLine orderLine, _ChartLine stopLine, TradePosition position, TradeAction action, bool hasEntered)
+        internal (bool, bool) CanSetStop(double price, double currentPrice, double stopPrice, TradePosition position, TradeAction action, bool hasEntered)
         {
-            if (orderLine == null || currentDataItem == null)
+            if (currentDataItem == null)
             {
                 return (true, true);
             }
-            (var stopPrice, _) = stopLine == null ? (price, true) : stopLine.GetPriceAtTime(currentDataItem.Timestamp, true);
-            
-            (var currentPrice, _) = hasEntered ? (currentDataItem.Close, true) : orderLine.GetPriceAtTime(currentDataItem.Timestamp, true);
 
             var v = MainObj.GetPriceDiff(stopPrice, currentPrice, position) * 100; //cannot be wrong side of price
             

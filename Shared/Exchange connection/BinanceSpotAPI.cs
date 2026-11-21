@@ -1,4 +1,5 @@
 ﻿using AlgoTrader.Shared.Interfaces;//Backtest requires this
+using System.CodeDom;
 using System.Net.Http;
 using System.Text.Json.Nodes;
 
@@ -40,6 +41,12 @@ namespace AlgoTrader.Shared
         {
             SetTimestamp(query);
             return MakeRequestAsync(query, "api/v3/openOrders", "SIGNED", HttpMethod.Get, 0, cancellationToken);
+        }
+        public Task<JsonNode> OpenOrderListAsync(IDictionary<string, string> query, CancellationToken cancellationToken = default)
+        {
+            SetTimestamp(query);
+            //this is untested
+            return MakeRequestAsync(query, "api/v3/orderList", "SIGNED", HttpMethod.Get, 0, cancellationToken);
         }
         public Task<JsonNode> CancelOrderListAsync(IDictionary<string, string> query, CancellationToken cancellationToken = default)
         {

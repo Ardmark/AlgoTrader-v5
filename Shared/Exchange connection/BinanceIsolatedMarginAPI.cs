@@ -52,6 +52,11 @@ namespace AlgoTrader.Shared
             SetTimestamp(query);
             return MakeRequestAsync(query, "sapi/v1/margin/openOrders", "SIGNED", HttpMethod.Get, 0, cancellationToken);
         }
+        public Task<JsonNode> OpenOrderListAsync(IDictionary<string, string> query, CancellationToken cancellationToken = default)
+        {
+            SetTimestamp(query);
+            return MakeRequestAsync(query, "sapi/v1/margin/openOrderList", "SIGNED", HttpMethod.Get, 0, cancellationToken);
+        }
         public Task<JsonNode> CancelOrderListAsync(IDictionary<string, string> query, CancellationToken cancellationToken = default)
         {
             SetTimestamp(query);

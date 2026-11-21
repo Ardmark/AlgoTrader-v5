@@ -361,7 +361,9 @@ namespace AlgoTrader.Shared
         {
             try 
             { 
-                return DeserializeToList(binanceAPI.OpenOrdersAsync(GetOpenOrderData()).Result.AsArray());
+                //var v1 = DeserializeToList(binanceAPI.OpenOrderListAsync(GetOpenOrderData()).Result.AsArray());
+                var v2 = DeserializeToList(binanceAPI.OpenOrdersAsync(GetOpenOrderData()).Result.AsArray());
+                return v2;
             }
             catch (Exception ex)
             {
@@ -557,7 +559,6 @@ namespace AlgoTrader.Shared
 
         public NewOCOData SendOCO(TradePosition position, double orderQuantity, double belowPrice, string stopId, double abovePrice, string TPId)
         {
-
             var data = GetOCOData(position, orderQuantity, belowPrice, stopId, abovePrice, TPId);
 
             try
@@ -565,11 +566,10 @@ namespace AlgoTrader.Shared
                 var ret = Deserialize<NewOCOData>(binanceAPI.NewOcoAsync(data).Result);
 
                 var stopResponse = ret.OrderReports.FirstOrDefault(x => x.Type == "STOP_LOSS" && x.Status == "NEW");
-                if (stopResponse == null)
+                if (stopResponse != null)
                 {
                     //presumably if the TakeProfit was rejected, the entire list would fail so there would be no stop anyway
-                    LogConnection.WriteLine($"Stop (OCO) order was rejected: {stopResponse.Status}");
-                    return null;
+                    LogConnection.WriteLine($"Stop (OCO) order had status of: {stopResponse.Status}");
                 }
 
                 return ret;
@@ -706,6 +706,7 @@ namespace AlgoTrader.Shared
             }
             else
             {
+                //will still try to add the OCO even if cancellation fails, since this will happen if the OCO has been manually removed first
                 var data = GetCancelOCOData(Stop.OrderListId);
                 try
                 {
@@ -716,14 +717,14 @@ namespace AlgoTrader.Shared
                         if (!string.IsNullOrEmpty(orderData.Status))
                         {
                             WriteDeliniatedMessage($"Stop cancel order was rejected: {orderData.Status}, stop not updated / replaced");
-                            return false;
+                            //return false;
                         }
                     }
                 }
                 catch (Exception e)
                 {
                     LogTrades.WriteLine($"Error cancelling order list: {e.Message}");
-                    return false;
+                    //return false;
                 }
             }
             return true;
