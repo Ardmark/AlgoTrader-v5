@@ -2,7 +2,7 @@ using AlgoTrader.Shared.Enums;
 using AlgoTrader.Shared.Interfaces;
 using AlgoTrader.Shared.Logging;
 using AlgoTrader.Shared.MovingAverages;
-using OpenExchangeRates;
+//using OpenExchangeRates;
 using System.Data.Entity;
 using System.Diagnostics;
 using System.Windows.Controls;
@@ -1978,27 +1978,33 @@ namespace AlgoTrader.Shared
         // to block but that does not work here. Just leave everything async.
         async Task<double> GetConversionRate(string tradeId)
         {
-            try
-            {
-                using var client = new OpenExchangeRatesClient("51581f4479b84a29921ca25369900524");
-                var latestRatesResponse = await client.GetLatestRatesAsync();
-                var gbp = latestRatesResponse.Rates.FirstOrDefault(x => x.Key == "GBP").Value;
+            /* OpenExchangeRates is temporarily removed
+             * The reason is for alligner, can't have any other dependencies in the project, and this is a third party library. 
+             * Just copy the library back into the solution, add it to the project, and add the using statement at the top of this file.
+            */
 
-                using DataContext db = new(); //Close can drop out of context after the await method call above
-                var trade = db.Trades.FirstOrDefault(x => x.ItemId == tradeId);
-                if (trade != null)
-                {
-                    trade.ExchangeRate = (double)gbp;
-                    db.SaveChanges();
-                }
+            //try
+            //{
+            //    using var client = new OpenExchangeRatesClient("51581f4479b84a29921ca25369900524");
+            //    var latestRatesResponse = await client.GetLatestRatesAsync();
+            //    var gbp = latestRatesResponse.Rates.FirstOrDefault(x => x.Key == "GBP").Value;
 
-                return (double)gbp;
-            }
-            catch (Exception ex)
-            {
-                LogTrades.WriteLine($"Failed to get currency conversion rate: {ex}");
-                return 0;
-            }
+            //    using DataContext db = new(); //Close can drop out of context after the await method call above
+            //    var trade = db.Trades.FirstOrDefault(x => x.ItemId == tradeId);
+            //    if (trade != null)
+            //    {
+            //        trade.ExchangeRate = (double)gbp;
+            //        db.SaveChanges();
+            //    }
+
+            //    return (double)gbp;
+            //}
+            //catch (Exception ex)
+            //{
+            //    LogTrades.WriteLine($"Failed to get currency conversion rate: {ex}");
+            //    return 0;
+            //}
+            return 0;
         }
         #endregion
 
