@@ -126,11 +126,10 @@ namespace AlgoTrader.Shared.Enums
     {
         NONE,
         BREAK,
-        SUPPORT,
-        RESISTANCE,
         CLOSED_ENTERED,
         CLOSED_UNENTERED,
-        MARKER
+        MARKER,
+        ALERT
     }
 
     public enum LineStyle

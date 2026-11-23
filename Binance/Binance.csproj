@@ -32,10 +32,13 @@
     <None Remove="Windows\LineMenu.xaml" />
     <None Remove="Windows\LineMenuLeftClick.xaml" />
     <None Remove="Windows\MainWindow.xaml" />
+    <None Remove="Windows\Resources\bell-small.png" />
     <None Remove="Windows\Resources\Bomb.png" />
     <None Remove="Windows\Resources\Cleanup.png" />
     <None Remove="Windows\Resources\Eye.png" />
     <None Remove="Windows\Resources\Synch.png" />
+    <None Remove="Windows\Resources\universfield-new-notification-09-352705.mp3" />
+    <None Remove="Windows\Resources\universfield-positive-notification-351299.mp3" />
   </ItemGroup>
 
   <ItemGroup>
@@ -64,10 +67,17 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="Windows\Resources\bell-small.png" />
     <Resource Include="Windows\Resources\Bomb.png" />
     <Resource Include="Windows\Resources\Cleanup.png" />
     <Resource Include="Windows\Resources\Eye.png" />
     <Resource Include="Windows\Resources\Synch.png" />
+    <Content Include="Media\universfield-new-notification-09-352705.mp3">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Media\universfield-positive-notification-351299.mp3">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <Import Project="..\Shared\Shared.projitems" Label="Shared" />

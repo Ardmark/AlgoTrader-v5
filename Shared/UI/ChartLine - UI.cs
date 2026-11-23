@@ -258,7 +258,7 @@ namespace AlgoTrader.Shared
                                     var v = MainObj.GetPriceDiff(basePrice, price, order.Position) * 100; //cannot be wrong side of price
 
                                     isClose = Math.Abs(v) < TradeEngine.STOPLINE_MIN_VALUE;
-                                    isWrongSide = order.Position == TradePosition.SHORT ? v >= 0 : v < 0;
+                                    isWrongSide = v > 0;
                                     if (!isWrongSide)
                                     {
                                         //check if order line moved to wrong side of stop

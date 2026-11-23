@@ -1,5 +1,6 @@
 ﻿using AlgoTrader.Shared.Enums;
 using Shared.Drawings;
+using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
@@ -30,7 +31,7 @@ namespace AlgoTrader.Shared
         public static _ChartLine originalLine = new();
 
         const double endDistToDrag = 20;
-        const int lineThickness = 1;
+        
         (bool isOverStart, bool isOverEnd) IsOverLineEnds(double mouseX, double mouseY)
         {
             var a = Math.Sqrt((mouseX - line.X1) * (mouseX - line.X1) + (mouseY - line.Y1) * (mouseY - line.Y1)) < endDistToDrag;
@@ -49,7 +50,7 @@ namespace AlgoTrader.Shared
             }
             if (line == null)
             {
-                line = new Line();
+                line = new Line(); //this is to handle the mouse events so is hidden and thick
 
                 line.MouseEnter += (object sender, MouseEventArgs e) =>
                 {
@@ -122,50 +123,35 @@ namespace AlgoTrader.Shared
                 A_D = color_d.Color.A;
             }
             //var canvas = chart.canvas;
+            Thickness = 1;
+            Style = LineStyle.SOLID;
 
             switch (Type)
             {
                 case LineType.NONE:
-                    Style = LineStyle.SOLID;
-                    SetColor(0, 0, 0, 200, 200, 200);
-                    Thickness = lineThickness;
+                    Style = LineStyle.DOTTED;
+                    SetColor(55, 55, 55, 200, 200, 200);
                     break;
                 case LineType.BREAK:
                     Style = LineStyle.SOLID;
-                    if (active)
-                    {
-                        SetColor(0, 0, 0, 255, 255, 255);
-                    }
-                    else
-                    {
-                        SetColor(0, 0, 0, 200, 200, 200);
-                    }
-                    Thickness = lineThickness;
-                    break;
-                case LineType.SUPPORT:
-                    Style = LineStyle.SOLID;
-                    SetColor(50, 50, 50, 200, 200, 200);
-                    Thickness = lineThickness;
-                    break;
-                case LineType.RESISTANCE:
-                    Style = LineStyle.SOLID;
-                    SetColor(0, 255, 0, 0, 255, 0);
-                    Thickness = lineThickness;
+                    SetColor(0, 0, 0, 255, 255, 255);
+                    Thickness = active ? 2 : 1;
                     break;
                 case LineType.CLOSED_ENTERED:
                     Style = LineStyle.SOLID;
                     SetColorFromSolidColorBrush(Chart.STOPPED_COLOR_L, Chart.STOPPED_COLOR_D);
-                    Thickness = lineThickness;
                     break;
                 case LineType.CLOSED_UNENTERED:
                     Style = LineStyle.SOLID;
                     SetColorFromSolidColorBrush(Chart.CANCELLED_COLOR_L, Chart.CANCELLED_COLOR_D);
-                    Thickness = lineThickness;
                     break;
                 case LineType.MARKER:
                     Style = LineStyle.DOTTED;
                     SetColor(0, 0, 255, 128, 128, 255);
-                    Thickness = lineThickness;
+                    break;
+                case LineType.ALERT:
+                    Style = LineStyle.SOLID;
+                    SetColor(255, 255, 0, 255, 255, 0);
                     break;
             }
 
@@ -173,17 +159,10 @@ namespace AlgoTrader.Shared
             switch (Style)
             {
                 case Enums.LineStyle.DASHED:
-                    dashes = new DoubleCollection
-                    {
-                        10, 1
-                    };
+                    dashes = [ 10, 1 ];
                     break;
                 case Enums.LineStyle.DOTTED:
-                    dashes = new DoubleCollection
-                    {
-                        2,
-                        2
-                    };
+                    dashes = [ 2, 2 ];
                     break;
             }
 

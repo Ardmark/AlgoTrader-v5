@@ -4,8 +4,10 @@ using AlgoTrader.Shared.Logging;
 using AlgoTrader.Shared.MovingAverages;
 using OpenExchangeRates;
 using System.Data.Entity;
+using System.Diagnostics;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using static AlgoTrader.Shared.TradeEngineBinanceIsolatedMargin;
 using Brushes = System.Windows.Media.Brushes;
 
@@ -680,8 +682,8 @@ namespace AlgoTrader.Shared
             //synchronise the trades with any UI changes
             RunOrders_synchronised(results.Count - 1, itemAdded);
 
-            
         }
+
 
         #endregion
 
@@ -719,7 +721,7 @@ namespace AlgoTrader.Shared
 
             double timeoutSeconds = USE_SIMULATED_EXCHANGE ? 1000 : TIMEOUT_SECONDS;
 
-            InitForDataContext(() =>
+            InitForDataContext(async () =>
             {
                 var v = Order;
                 if (Order != null) //need to include stubs in Orders to do the exchange trade, but don't execute them here!
@@ -943,6 +945,34 @@ namespace AlgoTrader.Shared
 
                 #endregion
 
+                #region Test for chartline alert
+                var __v = DataContext.Lines.ToList();
+                var alertLines = DataContext.Lines.Where(x => x.AlertEnabled == true).ToList();
+                foreach (var line in alertLines)
+                {
+                    if (PriceCrossesLine(line))
+                    {
+                        line.AlertEnabled = false;
+                        line.Type = LineType.NONE;
+                        SetUpdateRequest(line);
+                        Debug.WriteLine($"Alert for {line.SymbolName} at {DateTime.UtcNow:G}");
+                        //MainObj.PlaySound(MainObj.ALERT_SOUND);
+
+                        var path = new Uri(System.IO.Path.Combine(System.AppDomain.CurrentDomain.BaseDirectory, "Media", MainObj.ALERT_SOUND));
+                        var duration = TimeSpan.FromSeconds(10);
+                        var cancellationTokenSource = new CancellationTokenSource();
+                        await PlayAudioAsync(path.ToString(), duration, cancellationTokenSource.Token);
+                        cancellationTokenSource.Dispose();
+                        cancellationTokenSource = null;
+
+                        //cancellationTokenSource.Cancel(); to stop sound
+
+                        redrawRequired = true;
+                        
+
+                    }
+                }
+                #endregion
                 ret = true;
             });
 
@@ -959,6 +989,57 @@ namespace AlgoTrader.Shared
         }
 
         #endregion
+
+        public async Task PlayAudioAsync(string audioFilePath, TimeSpan duration, CancellationToken cancellationToken)
+        {
+            await System.Windows.Application.Current.Dispatcher.InvokeAsync(async () =>
+            {
+                var timeLine = new MediaTimeline(new Uri(audioFilePath));
+                timeLine.RepeatBehavior = RepeatBehavior.Forever;
+                var mediaPlayer = new MediaPlayer();
+                mediaPlayer.Clock = timeLine.CreateClock();
+                mediaPlayer.Clock.Controller.Begin();
+                try
+                {
+                    await Task.Delay(duration, cancellationToken);
+                }
+                finally
+                {
+                    mediaPlayer.Clock.Controller.Stop();
+                }        
+            });
+        }
+        public bool PriceCrossesLine(_ChartLine chartLine)
+        {
+            (double currLinePrice, bool isWithinLine) = chartLine.GetPriceAtTime(currentDataItem.Timestamp, true);
+
+            if (!isWithinLine && TradeEngine.AUTO_EXTEND_LINES) //outside of line
+            {
+                //project line forward
+                // - this will not immediately redraw, as this method only returns entry indicated or not, does not return a redraw flag
+                chartLine.Extend(currentDataItem.Timestamp, TimeFrame);
+                SetUpdateRequest(chartLine);
+            }
+
+            var prevItemPrice = Results.Last().Close;
+
+            var currItemPrice = currentDataItem.Close;
+            if (currItemPrice == -1)
+            {
+                return false;
+            }
+
+            return (prevItemPrice <= currLinePrice && currItemPrice > currLinePrice) || (prevItemPrice >= currLinePrice && currItemPrice < currLinePrice);
+        }
+
+        public (double, double) GetPrevCurrPrices(_Trade order)
+        {
+            //the Close of the current data item will come directly from the exchange, but there may have been a higher high between this and the prior sent data item
+            //so must check the high (and low)
+            double currItemPrice = currentDataItem.Close;// GetMaxValue(order.Position);
+            var prevItemPrice = Results.Last().GetMinValue(order.Position);
+            return (prevItemPrice, currItemPrice);
+        }
 
         #region Enter trade
 
@@ -1678,7 +1759,7 @@ namespace AlgoTrader.Shared
                 }
                 else
                 {
-                    LogTrades.WriteLine("Not entered on exchange - cannot synchronise stops with exchange.");
+                    LogTrades.WriteLine("No entered trade, no stops to synchronise");
                 }
             });
         }
@@ -1922,6 +2003,26 @@ namespace AlgoTrader.Shared
         #endregion
 
         #region Utility methods
+
+        public void CancelAlert_synchronised()
+        {
+            InitForDataContext(() =>
+            {
+                //need all the lines here
+                try
+                {
+                    foreach (var line in AllLinesForSymbol)
+                    {
+                        line.AlertEnabled = false;
+                        SetUpdateRequest(line);
+                    }
+                }
+                finally
+                {
+                    MainObj.StopSound();
+                }
+            });
+        }
 
         public double AdjustResultForFees(double result) { return result - FEE; }
 

@@ -19,6 +19,9 @@
         <MenuItem Header="Order: Line Break (Long)"     Command="{Binding MenuItem0_Command}"></MenuItem>
         <MenuItem Header="Order: Line Break (Short)"    Command="{Binding MenuItem1_Command}"></MenuItem>
         <Separator></Separator>
+        <MenuItem Header="Set alert"                    Command="{Binding MenuItem5_Command}"></MenuItem>
+        <MenuItem Header="Remove alert"                 Command="{Binding MenuItem6_Command}"></MenuItem>
+        <Separator></Separator>
         <MenuItem Header="Stop"                         Command="{Binding MenuItem2_Command}"></MenuItem>
         <Separator></Separator>
         <MenuItem Header="Take Profit"                  Command="{Binding MenuItem3_Command}"></MenuItem>

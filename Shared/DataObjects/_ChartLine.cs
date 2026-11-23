@@ -7,13 +7,14 @@ namespace AlgoTrader.Shared
     {
         public LineType Type { get; set; }
         public LineStyle Style { get; set; }
-        public double Thickness { get; set; } = 2;
+        public double Thickness { get; set; } = 1;
 
         //bounds
         public DateTime StartTimeStamp { get; set; }
         public DateTime EndTimeStamp { get; set; }
         public double StartPrice { get; set; }
         public double EndPrice { get; set; }
+        public bool AlertEnabled { get; set; } = false;
 
         public override void CopyTo(UIDrawingBase uiDrawingBase)
         {
@@ -26,6 +27,7 @@ namespace AlgoTrader.Shared
             chartLine.EndTimeStamp = EndTimeStamp;
             chartLine.StartPrice = StartPrice;
             chartLine.EndPrice = EndPrice;
+            chartLine.AlertEnabled = AlertEnabled;
         }
 
     }

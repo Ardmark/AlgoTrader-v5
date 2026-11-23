@@ -316,12 +316,13 @@ namespace AlgoTrader.Shared
                 #endregion
 
                 #region Sound
-                var mediaPlayer = new MediaPlayer();
-                mediaPlayer.Open(new Uri(System.IO.Path.Combine(System.AppDomain.CurrentDomain.BaseDirectory, "Media", ALERT_SOUND)));
-                mediaPlayers.Add(ALERT_SOUND, mediaPlayer);
-                mediaPlayer = new MediaPlayer();
-                mediaPlayer.Open(new Uri(System.IO.Path.Combine(System.AppDomain.CurrentDomain.BaseDirectory, "Media", SPIKE_SOUND)));
-                mediaPlayers.Add(SPIKE_SOUND, mediaPlayer);
+                var mediaPlayer1 = new MediaPlayer();
+                mediaPlayer1.Open(new Uri(System.IO.Path.Combine(System.AppDomain.CurrentDomain.BaseDirectory, "Media", ALERT_SOUND)));
+                mediaPlayers.Add(ALERT_SOUND, mediaPlayer1);
+                var mediaPlayer2 = new MediaPlayer();
+                mediaPlayer2.Open(new Uri(System.IO.Path.Combine(System.AppDomain.CurrentDomain.BaseDirectory, "Media", TRADE_SOUND)));
+                mediaPlayers.Add(TRADE_SOUND, mediaPlayer2);
+
                 #endregion
 
                 chart_Canvas = chartCanvas;
@@ -1459,8 +1460,8 @@ namespace AlgoTrader.Shared
          * Default message box sound is loud and annoying, it is the Exclamation sound (WindowsBackground.wav, not Exclamation.wav...) and it has been turned off in sound control panel
          * For a range of other good alert sounds, browse the Windows/Media folder 
          * */
-        public const string ALERT_SOUND = "alarm-clock-ringing-01.mp3";// will not play the .wav files in windows/media, even after conversion
-        public const string SPIKE_SOUND = "alarm-clock-ringing-02.mp3";//;
+        public const string ALERT_SOUND = "universfield-positive-notification-351299.mp3";// will not play the .wav files in windows/media, even after conversion
+        public const string TRADE_SOUND = "universfield-new-notification-09-352705.mp3";//;
         static Dictionary<string, MediaPlayer> mediaPlayers = new Dictionary<string, MediaPlayer>();
 
         public static void PlaySound(string soundName)
@@ -1484,6 +1485,8 @@ namespace AlgoTrader.Shared
             {
             }
         }
+
+
 
         public static void StopSound()
         {

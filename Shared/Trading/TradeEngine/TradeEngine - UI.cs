@@ -4,6 +4,7 @@ using AlgoTrader.Shared.Windows;
 using System;
 using System.Diagnostics;
 using System.Windows.Interop;
+using System.Windows.Shapes;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.ToolTip;
 
 namespace AlgoTrader.Shared
@@ -401,6 +402,57 @@ namespace AlgoTrader.Shared
             });
 
             MainObj.TradeStatusChanged(this);
+        }
+
+        internal void AddAlertToLine_UI_synchronised(int chartLineId)
+        {
+            InitForDataContext(() =>
+            {
+                //need all the lines here
+                try
+                {
+                    var chartLine = AllLinesForSymbol.FirstOrDefault(x => x.Id == chartLineId);
+
+                    if (chartLine != null)
+                    {
+                        chartLine.Type = LineType.ALERT;
+                        chartLine.AlertEnabled = true;
+                        chartLine.InitLine(true);
+                        SetUpdateRequest(chartLine);
+                    }
+                }
+                catch
+                {
+
+                }
+            });
+            MainObj.DrawCurrentDispatcher();
+        }
+
+        internal void RemoveAlertFromLine_UI_synchronised(int chartLineId)
+        {
+            InitForDataContext(() =>
+            {
+                //need all the lines here
+                try
+                {
+                    var chartLine = AllLinesForSymbol.FirstOrDefault(x => x.Id == chartLineId);
+
+                    if (chartLine != null)
+                    {
+                        chartLine.Type = LineType.NONE;
+                        chartLine.AlertEnabled = false;
+                        chartLine.InitLine(true);
+                        SetUpdateRequest(chartLine);
+                    }
+                }
+                catch
+                {
+
+                }
+            });
+            MainObj.DrawCurrentDispatcher();
+
         }
 
         internal void RestartTrade_UI_synchronised(int tradeId)

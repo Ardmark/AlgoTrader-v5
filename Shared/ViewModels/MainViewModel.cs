@@ -426,10 +426,11 @@ namespace AlgoTrader.Live.ViewModels
         #endregion
 
         #region Button commands
-        ICommand moveStopsCommand, killOrdersCommand, synchStopsWithExchangeButton_Click, showHideTP_Command, cleanupTradesAndLines_Command, cleanupLines_Command, cleanupTrades_Command, extendLines_Command, removeUnallocatedLines_Command, setOrderButton_Command, nextTradeButton_Command, prevTradeButton_Command, scrollButton1_Command, scrollButton2_Command, scrollButton3_Command, scrollButton4_Command, scrollButton5_Command, scrollButton6_Command, scaleButton1_Command, scaleButton2_Command;
+        ICommand moveStopsCommand, killOrdersCommand, cancelAlertButton_Click, synchStopsWithExchangeButton_Click, showHideTP_Command, cleanupTradesAndLines_Command, cleanupLines_Command, cleanupTrades_Command, extendLines_Command, removeUnallocatedLines_Command, setOrderButton_Command, nextTradeButton_Command, prevTradeButton_Command, scrollButton1_Command, scrollButton2_Command, scrollButton3_Command, scrollButton4_Command, scrollButton5_Command, scrollButton6_Command, scaleButton1_Command, scaleButton2_Command;
         public ICommand MoveStops_Click => moveStopsCommand ??= new CommandHandler((param) => MoveTrades(param), true);
         public ICommand KillOrders_Click => killOrdersCommand ??= new CommandHandler1(KillOrders, true);
         public ICommand SynchStopsWithExchangeButton_Click => synchStopsWithExchangeButton_Click ?? (synchStopsWithExchangeButton_Click = new CommandHandler1(() => SynchStopsWithExchange(), true));
+        public ICommand CancelAlertButton_Click => cancelAlertButton_Click ?? (cancelAlertButton_Click = new CommandHandler1(() => CancelAlert(), true));
         public ICommand CleanupLines_Click => cleanupLines_Command ?? (cleanupLines_Command = new CommandHandler1(() => MainObj.CleanupLines(), true));
         public ICommand CleanupTrades_Click => cleanupTrades_Command ?? (cleanupTrades_Command = new CommandHandler1(() => MainObj.CleanupTrades(), true));
         public ICommand CleanupTradesAndLines_Click => cleanupTradesAndLines_Command ?? (cleanupTradesAndLines_Command = new CommandHandler1(() => { MainObj.CleanupTrades(); MainObj.CleanupLines(); }, true));
@@ -587,8 +588,25 @@ namespace AlgoTrader.Live.ViewModels
                 {
                     tradeEngine.DeleteLine_UI_synchronised(GetChartLineId());
                     RemovePopupWindow();
+                },
+                #endregion
+
+                #region Add alert to line
+                () =>
+                {
+                    tradeEngine.AddAlertToLine_UI_synchronised(GetChartLineId());
+                    RemovePopupWindow();
+                },
+                #endregion
+
+                #region Remove alert from line
+                () =>
+                {
+                    tradeEngine.RemoveAlertFromLine_UI_synchronised(GetChartLineId());
+                    RemovePopupWindow();
                 }
                 #endregion
+
                 );
             }
 
@@ -1506,6 +1524,11 @@ namespace AlgoTrader.Live.ViewModels
             Shared.Logging.LogConnection.WriteLine("Killing ExchangeConnector and restarting connection.");
             MainObj.visibleTradeEngine.SynchStopsWithExchange_synchronised();
             SetProperty("CurrentPrice", "Waiting..."); //does nothing here as it is immediately overwritten with previous price
+        }
+
+        void CancelAlert()
+        {
+            MainObj.visibleTradeEngine.CancelAlert_synchronised();
         }
 
         #endregion

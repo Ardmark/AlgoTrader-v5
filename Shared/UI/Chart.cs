@@ -504,7 +504,7 @@ namespace AlgoTrader.Shared
                                                                         || f.Stop == null && f.Trade == null && _CompareDateTime(f));
 
 
-                         }
+                        }
                         else
                         {
                             visibleLines = tradeEngine.UI_Lines.Where(f => _CompareDateTime(f));
@@ -886,6 +886,7 @@ namespace AlgoTrader.Shared
                                             if (trade.ItemStatus == TradeItemStatus.OPEN || trade.GlobalStatus == TradeGlobalStatus.ACTIVE || entry == null)
                                             {
                                                 string extraText = string.Empty;
+                                                outline = trade.TradeReference == tradeEngine.currentTradeSetReference ? WHITE : OUTLINE_COLOR;
                                                 canvas1 = TradeOrderMarker(trade.Position, left, top, color, outline, extraText).canvas;
                                             }
                                             break;
@@ -1063,8 +1064,10 @@ namespace AlgoTrader.Shared
                                 {
                                     left = left < 0 ? 0 : left;
                                     right = right >= canvas.ActualWidth ? canvas.ActualWidth : right;
-                                    var pen = new Pen(_color, _thickness);
-                                    pen.DashStyle = dotted ? DashStyles.Dot : DashStyles.Solid;
+                                    var pen = new Pen(_color, _thickness)
+                                    {
+                                        DashStyle = dotted ? DashStyles.Dot : DashStyles.Solid
+                                    };
                                     dc.DrawLine(pen, new Point(left, top), new Point(_right, top));
                                 }
                             }
@@ -1149,6 +1152,10 @@ namespace AlgoTrader.Shared
 
                     foreach (var line in visibleLines)
                     {
+                        if (line.AlertEnabled)
+                        {
+                            
+                        }
                         line.Draw_UI(this);
                     }
 

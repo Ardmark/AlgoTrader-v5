@@ -66,11 +66,15 @@
             <!-- to bind to a different object, just put it as a property in the main view model and reference the binding method from that-->
             <Button Command="{Binding MoveStops_Click}" CommandParameter="0" Content="Stop &gt;-&lt; $" ToolTip="Move stops towards current price" Margin="10,0,5,0" Padding="5, 0, 5, 0" />
             <Button Command="{Binding MoveStops_Click}" CommandParameter="1" Content="Stop &lt;-&gt; $" ToolTip ="Move stops away from current price" Margin="0,0,5,0" Padding="5, 0, 10, 0" />
+       
+            <Button Command="{Binding CancelAlertButton_Click}" CommandParameter="0"  ToolTip="Cancel Alert" Margin="15,0,5,0" Padding="5, 0, 5, 0" >
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="Resources/bell-small.png" Stretch="Fill"/>
+                </StackPanel>
+            </Button>
 
             <!--Menu-->
             <Menu Grid.Row="0" x:Name="menu" Height="24" HorizontalAlignment="Left" VerticalAlignment="Bottom" >
-
-
                 <MenuItem Header="File">
                     <MenuItem Header="Backup DB" Command="{Binding BackupDBCommand}" IsEnabled="{Binding BackupDBEnabled}"></MenuItem>
                     <Separator />
@@ -132,7 +136,7 @@
                         <MenuItem Header="10" Command="{Binding LeverageCommand}" CommandParameter="10" IsChecked="{Binding Leverage10_Checked}"></MenuItem>
 
                     </MenuItem>
-                  
+
                     <Separator />
 
                     <MenuItem Header="Stop unentered orders" Command="{Binding StopUnenteredOrdersCommand}"></MenuItem>
@@ -141,13 +145,14 @@
                 <MenuItem Header="Symbols" ItemsSource="{Binding SymbolMenu, Mode=TwoWay}"></MenuItem>
 
             </Menu>
+
+            <TextBox Grid.Row="0" TextWrapping="Wrap" Margin="6,0,0,0" Text="{Binding SymbolName, Mode=OneWay}"  Width="96"/>
+            <TextBox Grid.Row="0" TextWrapping="Wrap" Text="{Binding UI_Interval, Mode=TwoWay}" IsEnabled="False" Width="60"/>
             <Button Command="{Binding SynchStopsWithExchangeButton_Click}" CommandParameter="0"  ToolTip="Synchronise stops with Exchange" Margin="15,0,5,0" Padding="5, 0, 5, 0" >
                 <StackPanel Orientation="Horizontal">
                     <Image Source="Resources/Synch.png" Stretch="Fill"/>
                 </StackPanel>
             </Button>
-            <TextBox Grid.Row="0" TextWrapping="Wrap" Margin="6,0,0,0" Text="{Binding SymbolName, Mode=OneWay}"  Width="96"/>
-            <TextBox Grid.Row="0" TextWrapping="Wrap" Text="{Binding UI_Interval, Mode=TwoWay}" IsEnabled="False" Width="60"/>
             <Button Command="{Binding KillOrders_Click}" CommandParameter="0" Margin="15,0,5,0" Padding="5, 0, 5, 0" ToolTip="Kill all trades">
                 <StackPanel Orientation="Horizontal">
                     <Image Source="Resources/Bomb.png" Stretch="Fill"/>
@@ -218,18 +223,19 @@
                     <RowDefinition Height="8*" />
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="707*" />
-                    <ColumnDefinition Width="986*"/>
-                    <ColumnDefinition Width="189*" />
+                    <ColumnDefinition Width="203*" />
+                    <ColumnDefinition Width="511*"/>
+                    <ColumnDefinition Width="995*"/>
+                    <ColumnDefinition Width="191*" />
                     <!-- sidebar-->
                 </Grid.ColumnDefinitions>
 
-                <Canvas Grid.Row="0" x:Name="Chart" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="0,0,0,0" ClipToBounds="True" Grid.ColumnSpan="2"></Canvas>
+                <Canvas Grid.Row="0" x:Name="Chart" ClipToBounds="True" Grid.ColumnSpan="3"/>
 
-                <Canvas Grid.Row="1" x:Name="Indicator1" HorizontalAlignment="Stretch"  VerticalAlignment="Stretch" Margin="0,5,0,5"  ClipToBounds="True" Grid.ColumnSpan="2"/>
-                <GridSplitter Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Top" Background="Gray" ShowsPreview="true" ResizeDirection="Rows" Height="2" Grid.ColumnSpan="2"/>
-                <Canvas Grid.Row="2" x:Name="TimeBar" Height="20" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Grid.ColumnSpan="2"/>
-                <Grid Grid.Row="3" HorizontalAlignment="Stretch" x:Name="TextBoxesGrid" VerticalAlignment="Top" Grid.ColumnSpan="2">
+                <Canvas Grid.Row="1" x:Name="Indicator1" Margin="0,5,0,5"  ClipToBounds="True" Grid.ColumnSpan="3"/>
+                <GridSplitter HorizontalAlignment="Stretch" VerticalAlignment="Top" Background="Gray" ShowsPreview="true" ResizeDirection="Rows" Height="2" Grid.ColumnSpan="3" Margin="0,620,0,0" Grid.RowSpan="2"/>
+                <Canvas Grid.Row="2" x:Name="TimeBar" Height="20" VerticalAlignment="Bottom" Grid.ColumnSpan="3"/>
+                <Grid Grid.Row="2" x:Name="TextBoxesGrid" VerticalAlignment="Top" Grid.ColumnSpan="3" Margin="0,31,0,0" Grid.RowSpan="2">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
@@ -247,13 +253,13 @@
                     <GridSplitter Grid.Column="2" HorizontalAlignment="Left" Background="Gray" ShowsPreview="true" ResizeDirection="Columns" Width="2"/>
                 </Grid>
 
-                <GridSplitter Grid.Row="3" HorizontalAlignment="Stretch" VerticalAlignment="Top" Background="Gray" ShowsPreview="true" ResizeDirection="Rows" Height="2" Grid.ColumnSpan="2"/>
+                <GridSplitter Grid.Row="2" HorizontalAlignment="Stretch" VerticalAlignment="Top" Background="Gray" ShowsPreview="true" ResizeDirection="Rows" Height="2" Grid.ColumnSpan="3" Margin="0,31,0,0" Grid.RowSpan="2"/>
 
 
                 <!-- Sidebar-->
                 <!-- Do not put this in a parent grid, the panels container will always get the full window width-->
-                <Canvas Grid.Row="0" Grid.Column="2" Grid.RowSpan="4" x:Name="SidePanel" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"  />
-                <GridSplitter Grid.Row="0" Grid.Column="2" Grid.RowSpan="4" HorizontalAlignment="Left" VerticalAlignment="Stretch" Background="Gray" ShowsPreview="true" ResizeDirection="Columns" Width="2"/>
+                <Canvas Grid.Row="0" Grid.Column="2" Grid.RowSpan="4" x:Name="SidePanel" Grid.ColumnSpan="2" Margin="995,0,0,0"  />
+                <GridSplitter Grid.Row="0" Grid.Column="2" Grid.RowSpan="4" HorizontalAlignment="Left" Background="Gray" ShowsPreview="true" ResizeDirection="Columns" Width="2" Grid.ColumnSpan="2" Margin="995,0,0,0"/>
             </Grid>
         </Grid>
 
