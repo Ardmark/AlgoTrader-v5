@@ -1152,10 +1152,6 @@ namespace AlgoTrader.Shared
 
                     foreach (var line in visibleLines)
                     {
-                        if (line.AlertEnabled)
-                        {
-                            
-                        }
                         line.Draw_UI(this);
                     }
 

@@ -28,6 +28,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Remove="Media\dragon-studio-alert-444816.wav" />
+    <None Remove="Media\universfield-new-notification-09-352705.wav" />
     <None Remove="Windows\App.xaml" />
     <None Remove="Windows\LineMenu.xaml" />
     <None Remove="Windows\LineMenuLeftClick.xaml" />
@@ -47,6 +49,12 @@
 
   <ItemGroup>
     <Content Include="icon (5).ico" />
+    <Content Include="Media\dragon-studio-alert-444816.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Media\universfield-new-notification-09-352705.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>
@@ -68,12 +76,6 @@
     <Resource Include="Windows\Resources\Cleanup.png" />
     <Resource Include="Windows\Resources\Eye.png" />
     <Resource Include="Windows\Resources\Synch.png" />
-    <Content Include="Media\universfield-new-notification-09-352705.mp3">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
-    <Content Include="Media\universfield-positive-notification-351299.mp3">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
   </ItemGroup>
 
   <Import Project="..\Shared\Shared.projitems" Label="Shared" />

@@ -77,6 +77,8 @@ namespace AlgoTrader.Windows
             TradeEngine.STOP_LINE_PRICE_GAP_PC = 0;////this percent will be used to offset line for trade exit
             TradeEngine.ENTRY_LINE_PRICE_GAP_PC = 0;//this percent will be used to offset line for trade entry
             TradeEngine.STOPLINE_MIN_VALUE = 0.05; //if stopline is moved closer than this % to Order / Entry, this will trigger a UI warning
+            TradeEngine.TRADING_START_HOUR = 7; //hour of day to start trading, 0-23
+            TradeEngine.TRADING_END_HOUR = 22;
             #endregion
 
             #region Trading

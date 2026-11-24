@@ -1,23 +1,112 @@
 using AlgoTrader.Shared.Enums;
-using AlgoTrader.Shared.Interfaces;
 using AlgoTrader.Shared.Logging;
 using AlgoTrader.Shared.MovingAverages;
+using Microsoft.Xaml.Behaviors.Media;
+
 //using OpenExchangeRates;
 using System.Data.Entity;
 using System.Diagnostics;
+using System.Security.Permissions;
+using System.Timers;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using static AlgoTrader.Shared.TradeEngineBinanceIsolatedMargin;
 using Brushes = System.Windows.Media.Brushes;
 
 namespace AlgoTrader.Shared
 {
+
     public abstract partial class TradeEngine : DisplayPanel
     {
+        #region Sound
+        public const string ALERT_SOUND = "dragon-studio-alert-444816.wav";
+        public const string TRADE_SOUND = "universfield-new-notification-09-352705.wav";
+        public static Dictionary<string, System.Media.SoundPlayer> Players = [];
+        static System.Timers.Timer soundTimer = null;
+        public static void PlaySound(string soundFile)
+        {
+            try
+            {
+                var path = new Uri(System.IO.Path.Combine(System.AppDomain.CurrentDomain.BaseDirectory, "Media", ALERT_SOUND));
+                var player = new System.Media.SoundPlayer(path.ToString());
+                player.PlayLooping();
+                Players.Add(soundFile, player);
+
+                //because you can't send the specific calling instance to the event handler to pass the actual sound used,
+                // will just stop the timer and restart,
+                // then kill all alerts after a specific time.
+
+                //there is a better way to do all of this, see MainObj for code but it is more complicated
+
+                if (soundTimer != null)
+                {
+                    soundTimer.Stop();
+                    soundTimer.Dispose();
+                    soundTimer = null;
+                }
+
+                try
+                {
+                    soundTimer = new System.Timers.Timer(60 * 60* 1000) //mins * secs * ms
+                    {
+                        Enabled = true
+                    };
+                    soundTimer.Elapsed += new System.Timers.ElapsedEventHandler(SoundTimer_Elapsed);
+
+                }
+                catch { }
+            }
+            catch (Exception ex)
+            {
+                
+            }
+        }
+
+        private static void SoundTimer_Elapsed(object sender, ElapsedEventArgs e)
+        {
+            StopSounds();
+            soundTimer.Stop();
+            soundTimer.Dispose();
+            soundTimer = null;
+        }
+
+        public static void StopSound(string soundFile)
+        {
+            try
+            {
+                if (Players.ContainsKey(soundFile))
+                {
+                    Players[soundFile].Stop();
+                    Players.Remove(soundFile);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogTrades.WriteLine($"Error stopping sound: {ex.Message}");
+            }
+        }
+        public static void StopSounds()
+        {
+            try
+            {
+                foreach (var player in Players.Values)
+                {
+                    player.Stop();
+                }
+                Players.Clear();
+            }
+            catch (Exception ex)
+            {
+                LogTrades.WriteLine($"Error stopping all sounds: {ex.Message}");
+            }
+        }
+
+
+        #endregion
+
         #region Trade engine parameters
 
-         //start hour
+        //start hour
         //need to offset for bst
         //so when we want to start at 9 AM for example, the candle timestamp will be 8 AM so that is what we need
         //but - this will also be displayed, so need to add the time offset onto the display data as well when drawing time bar
@@ -65,6 +154,9 @@ namespace AlgoTrader.Shared
             LogTrades.WriteLine("Could not get default value for Timeframe, using 0.5%");
             return 1; //just to be safe
         }
+
+        public static int TRADING_END_HOUR { get; set; } = 22;
+        public static int TRADING_START_HOUR { get; set; } = 7;
         public static int NUM_BARS_FOR_FLOOR { get; set; } = 0; // when this many bars clear (higher lows) will set floor
         public static double MOVE_STOPS_AMT { get; set; } = 0.1;
         //public static double MAX_STOP_LOSS { get; internal set; } = 1;
@@ -946,30 +1038,18 @@ namespace AlgoTrader.Shared
                 #endregion
 
                 #region Test for chartline alert
-                var __v = DataContext.Lines.ToList();
                 var alertLines = DataContext.Lines.Where(x => x.AlertEnabled == true).ToList();
                 foreach (var line in alertLines)
                 {
                     if (PriceCrossesLine(line))
                     {
-                        line.AlertEnabled = false;
-                        line.Type = LineType.NONE;
-                        SetUpdateRequest(line);
-                        Debug.WriteLine($"Alert for {line.SymbolName} at {DateTime.UtcNow:G}");
-                        //MainObj.PlaySound(MainObj.ALERT_SOUND);
+                        //line.AlertEnabled = false;
+                        //line.Type = LineType.NONE;
+                        //SetUpdateRequest(line);
 
-                        var path = new Uri(System.IO.Path.Combine(System.AppDomain.CurrentDomain.BaseDirectory, "Media", MainObj.ALERT_SOUND));
-                        var duration = TimeSpan.FromSeconds(10);
-                        var cancellationTokenSource = new CancellationTokenSource();
-                        await PlayAudioAsync(path.ToString(), duration, cancellationTokenSource.Token);
-                        cancellationTokenSource.Dispose();
-                        cancellationTokenSource = null;
-
-                        //cancellationTokenSource.Cancel(); to stop sound
-
-                        redrawRequired = true;
+                        PlaySound(ALERT_SOUND);
+                        //redrawRequired = true;
                         
-
                     }
                 }
                 #endregion
@@ -990,25 +1070,7 @@ namespace AlgoTrader.Shared
 
         #endregion
 
-        public async Task PlayAudioAsync(string audioFilePath, TimeSpan duration, CancellationToken cancellationToken)
-        {
-            await System.Windows.Application.Current.Dispatcher.InvokeAsync(async () =>
-            {
-                var timeLine = new MediaTimeline(new Uri(audioFilePath));
-                timeLine.RepeatBehavior = RepeatBehavior.Forever;
-                var mediaPlayer = new MediaPlayer();
-                mediaPlayer.Clock = timeLine.CreateClock();
-                mediaPlayer.Clock.Controller.Begin();
-                try
-                {
-                    await Task.Delay(duration, cancellationToken);
-                }
-                finally
-                {
-                    mediaPlayer.Clock.Controller.Stop();
-                }        
-            });
-        }
+
         public bool PriceCrossesLine(_ChartLine chartLine)
         {
             (double currLinePrice, bool isWithinLine) = chartLine.GetPriceAtTime(currentDataItem.Timestamp, true);
@@ -1123,6 +1185,7 @@ namespace AlgoTrader.Shared
                         else
                         {
                             Order = trade;
+                            PlaySound(TRADE_SOUND);
                             EnterTradeOnExchange();
                         }
                         if (Entry != null)
@@ -1223,6 +1286,16 @@ namespace AlgoTrader.Shared
                 {
                     (stopPrice, _) = stopLine.GetPriceAtTime(DateTime.UtcNow, true);
                     stopPercent = MainObj.GetPriceDiffPercent(currentDataItem, stopPrice, Order.Position) * 100;
+                    try
+                    {
+                        stopLine.Type = LineType.BREAK;
+
+                        SetUpdateRequest(stopLine);
+                    }
+                    catch
+                    {
+                         LogTrades.WriteLine("Failed to set stop line type to BREAK");
+                    }
                 }
             }
             else //if there is no stop, take the opposing order as one instead
@@ -1517,6 +1590,7 @@ namespace AlgoTrader.Shared
 
         protected void CloseTradeOnSystem(double price)
         {
+            StopSound(TRADE_SOUND);
             //close a trade, this is a close request with no further intent
             //trade could be an order for a manual close, or a close if system is synching with exchange
             if (Order == null)
@@ -1597,7 +1671,7 @@ namespace AlgoTrader.Shared
 
         // will create a new TakeProfit if one is not already set
         //this method is also called externally by Order, TradeEngine UI methods
-        public void SetStopOnExchange_Synchronised()
+        public void SetStopOnExchange_Synchronised(bool forceChange = false)
         {
             if (
                 USE_SIMULATED_EXCHANGE ||
@@ -1605,6 +1679,13 @@ namespace AlgoTrader.Shared
                 Entry.TradeExchangeStatus != TradeExchangeStatus.ENTERED_ON_EXCHANGE ||
                 Stop == null
                 )
+            {
+                return;
+            }
+
+            //if we are outside trading hours, then leave any stop on the exchange, but don't update it.
+            //however, if this call is from a UI method, then that is manually adjusting the stop, so allow that to go through even if outside trading hours
+            if (forceChange == false && !IsWithinTradingHours() && Stop.TradeExchangeStatus == TradeExchangeStatus.ENTERED_ON_EXCHANGE)
             {
                 return;
             }
@@ -2010,6 +2091,14 @@ namespace AlgoTrader.Shared
 
         #region Utility methods
 
+        public bool IsWithinTradingHours()
+        {
+            var now = DateTime.Now; //BST not UTC, so trading hours are local time
+            var start = new DateTime(now.Year, now.Month, now.Day, TRADING_START_HOUR, 0, 0);
+            var end = new DateTime(now.Year, now.Month, now.Day, TRADING_END_HOUR, 0, 0);
+            return now >= start && now <= end;
+        }
+
         public void CancelAlert_synchronised()
         {
             InitForDataContext(() =>
@@ -2025,7 +2114,7 @@ namespace AlgoTrader.Shared
                 }
                 finally
                 {
-                    MainObj.StopSound();
+                    StopSounds();
                 }
             });
         }

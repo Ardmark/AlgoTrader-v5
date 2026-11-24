@@ -87,7 +87,7 @@ namespace AlgoTrader.Shared
                     {
                         MoveTrade(Stop, up, pc);
                         MoveTrade(TakeProfit, !up, pc);
-                        SetStopOnExchange_Synchronised();
+                        SetStopOnExchange_Synchronised(true);
                     }
                 }
 
@@ -444,6 +444,7 @@ namespace AlgoTrader.Shared
                         chartLine.AlertEnabled = false;
                         chartLine.InitLine(true);
                         SetUpdateRequest(chartLine);
+                        StopSound(ALERT_SOUND);
                     }
                 }
                 catch
@@ -527,6 +528,10 @@ namespace AlgoTrader.Shared
         //this sets both stops and take profits
         private void SetStop_UI(DateTime timeStamp, double price, TradeAction tradeAction, TradeStop tradeStop = TradeStop.STOP_ON_LINE_BREAK, _ChartLine chartLine = null)
         {
+            if (currentDataItem == null)
+            {
+                return;
+            }
             //var isWaitingStop = tradeAction == TradeAction.WAITING_STOP;
 
             var order = UI_Trades.GetTradeForTradeReference(TradeAction.ORDER, currentTradeSetReference);
@@ -584,6 +589,7 @@ namespace AlgoTrader.Shared
                             SetUpdateRequest(line);
                         }
 
+                        SetStopOnExchange_Synchronised(true);
                         SetUpdateRequest(trade);
                         return;
                     }
@@ -621,6 +627,7 @@ namespace AlgoTrader.Shared
                         else
                         {
                             chartLine.StopId = trade.Id;
+                            chartLine.Type = LineType.BREAK;
                             SetUpdateRequest(chartLine);
                         }
                     }
@@ -634,6 +641,8 @@ namespace AlgoTrader.Shared
                             TakeProfit.Result = 0;
                         }
                     }
+
+                    SetStopOnExchange_Synchronised(true);
 
                     tradeEngine.UpdateUIList(trade);
                     tradeEngine.UpdateUIList(chartLine);

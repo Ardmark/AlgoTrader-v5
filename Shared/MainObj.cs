@@ -316,12 +316,12 @@ namespace AlgoTrader.Shared
                 #endregion
 
                 #region Sound
-                var mediaPlayer1 = new MediaPlayer();
-                mediaPlayer1.Open(new Uri(System.IO.Path.Combine(System.AppDomain.CurrentDomain.BaseDirectory, "Media", ALERT_SOUND)));
-                mediaPlayers.Add(ALERT_SOUND, mediaPlayer1);
-                var mediaPlayer2 = new MediaPlayer();
-                mediaPlayer2.Open(new Uri(System.IO.Path.Combine(System.AppDomain.CurrentDomain.BaseDirectory, "Media", TRADE_SOUND)));
-                mediaPlayers.Add(TRADE_SOUND, mediaPlayer2);
+                //var mediaPlayer1 = new MediaPlayer();
+                //mediaPlayer1.Open(new Uri(System.IO.Path.Combine(System.AppDomain.CurrentDomain.BaseDirectory, "Media", ALERT_SOUND)));
+                //mediaPlayers.Add(ALERT_SOUND, mediaPlayer1);
+                //var mediaPlayer2 = new MediaPlayer();
+                //mediaPlayer2.Open(new Uri(System.IO.Path.Combine(System.AppDomain.CurrentDomain.BaseDirectory, "Media", TRADE_SOUND)));
+                //mediaPlayers.Add(TRADE_SOUND, mediaPlayer2);
 
                 #endregion
 
@@ -1460,10 +1460,10 @@ namespace AlgoTrader.Shared
          * Default message box sound is loud and annoying, it is the Exclamation sound (WindowsBackground.wav, not Exclamation.wav...) and it has been turned off in sound control panel
          * For a range of other good alert sounds, browse the Windows/Media folder 
          * */
-        public const string ALERT_SOUND = "universfield-positive-notification-351299.mp3";// will not play the .wav files in windows/media, even after conversion
-        public const string TRADE_SOUND = "universfield-new-notification-09-352705.mp3";//;
-        static Dictionary<string, MediaPlayer> mediaPlayers = new Dictionary<string, MediaPlayer>();
 
+        //this is no good, won't loop. Difficult to do.
+        /*
+        static Dictionary<string, MediaPlayer> mediaPlayers = new Dictionary<string, MediaPlayer>();
         public static void PlaySound(string soundName)
         {
             try
@@ -1485,16 +1485,45 @@ namespace AlgoTrader.Shared
             {
             }
         }
-
-
-
-        public static void StopSound()
+        
+        public async Task PlayAudioAsync(string audioFilePath, TimeSpan duration, CancellationToken cancellationToken)
         {
-            foreach (var mediaPlayer in mediaPlayers)
+            await System.Windows.Application.Current.Dispatcher.InvokeAsync(async () =>
             {
-                mediaPlayer.Value.Stop();
-            }
+                var timeLine = new MediaTimeline(new Uri(audioFilePath));
+                timeLine.RepeatBehavior = RepeatBehavior.Forever;
+                var mediaPlayer = new MediaPlayer();
+                mediaPlayer.Clock = timeLine.CreateClock();
+                mediaPlayer.Clock.Controller.Begin();
+                try
+                {
+                    await Task.Delay(duration, cancellationToken);
+                }
+                finally
+                {
+                    mediaPlayer.Clock.Controller.Stop();
+                }        
+            });
         }
+        
+        //var duration = TimeSpan.FromSeconds(10);
+        //var cancellationTokenSource = new CancellationTokenSource();
+        //await PlayAudioAsync(path.ToString(), duration, cancellationTokenSource.Token);
+        //cancellationTokenSource.Dispose();
+        //cancellationTokenSource = null;
+
+        //cancellationTokenSource.Cancel(); to stop sound
+         */
+
+
+
+        //public static void StopSound()
+        //{
+        //    foreach (var mediaPlayer in mediaPlayers)
+        //    {
+        //        mediaPlayer.Value.Stop();
+        //    }
+        //}
 
         #endregion
 

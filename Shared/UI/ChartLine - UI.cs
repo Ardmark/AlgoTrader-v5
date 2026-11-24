@@ -283,7 +283,14 @@ namespace AlgoTrader.Shared
                                     (var orderPrice, _) = hasEntered ? (tradeEngine.currentDataItem.Close, true) : orderLine.GetPriceAtTime(tradeEngine.currentDataItem.Timestamp, true);
 
                                     (isClose, isWrongSide) = tradeEngine.CanSetStop(0, orderPrice, stopPrice, Stop.Position, Stop.Action, entry != null);// CanSetTrade(this, orderLine, order.Price, order.Action, entry, order.Position);
-
+                                    
+                                    //this was just to make a manual update to test for why the line was not changing type.
+                                    //the reason is you must make changes to the DB line not this one, the UI version
+                                    //if (hasEntered)
+                                    //{
+                                    //    chartLine.Type = LineType.BREAK;
+                                    //    tradeEngine.SetUpdateRequest(this);
+                                    //}
                                 }
                                 bool canSetStop = true;
                                 if (isWrongSide)
@@ -328,7 +335,7 @@ namespace AlgoTrader.Shared
                                     tradeEngine.UpdateUIList(chartLine);
                                     if (Stop != null && Stop.ItemStatus == TradeItemStatus.OPEN && Stop.GlobalStatus == TradeGlobalStatus.ACTIVE && Stop.TradeExchangeStatus == TradeExchangeStatus.ENTERED_ON_EXCHANGE)
                                     {
-                                        tradeEngine.SetStopOnExchange_Synchronised();
+                                        tradeEngine.SetStopOnExchange_Synchronised(true);
                                     }
                                 }
                                 MainObj.DrawCurrentDispatcher(true);

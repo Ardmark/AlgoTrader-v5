@@ -749,6 +749,7 @@ namespace AlgoTrader.Shared
                     //so if there is a base asset balance, the trade is still running. Otherwise, close it entirely.
                     Entry.TradeExecutionStatus = TradeExecutionStatus.OK;
                     SetUpdateRequest(Entry);
+                    StopSound(TRADE_SOUND);
 
                     if (IsTradeClosed(Entry.Position))
                     {
@@ -770,6 +771,7 @@ namespace AlgoTrader.Shared
                             {
                                 //mark the stop as not synchronised
                                 Stop.TradeExecutionStatus = TradeExecutionStatus.EXCHANGE_NOT_SYNCHED;
+                                PlaySound(ALERT_SOUND);
                                 SetUpdateRequest(Stop);
                             }
                         }

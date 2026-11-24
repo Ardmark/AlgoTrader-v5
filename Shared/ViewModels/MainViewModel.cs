@@ -1609,7 +1609,7 @@ namespace AlgoTrader.Live.ViewModels
                     keysDown.Clear();
                     MainObj.visibleChart.currentLine = null;
                     _ChartLine.movingLine = null;
-                    MainObj.StopSound();
+                    TradeEngine.StopSounds();
                     break;
                 case Key.R:
                     GoToNextRunningSymbol();
