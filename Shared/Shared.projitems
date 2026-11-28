@@ -9,6 +9,7 @@
     <Import_RootNamespace>Shared</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Exchange connection\BinanceWebSocket.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DataContext.cs" />
     <Compile Include="..\Shared\Exchange connection\BinanceIsolatedMarginAPI.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Exchange connection\BinanceSpotAPI.cs" />
@@ -57,7 +58,6 @@
     <Compile Include="$(MSBuildThisFileDirectory)Enums\Enums.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Exchange connection\Beautifier.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Exchange connection\BinanceAPI.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)Exchange connection\ExchangeConnector.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Exchange connection\ExchangeDataProcessor.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Exchange connection\ExchangeDataProcessorBinance.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)helpers\MouseBehaviour.cs" />
@@ -161,6 +161,7 @@
     <Content Include="$(MSBuildThisFileDirectory)media\alarm-clock-ringing-02 .mp3" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)Exchange connection\Example.cs" />
     <None Include="$(MSBuildThisFileDirectory)helpers\Directory.Build.props" />
     <None Include="$(MSBuildThisFileDirectory)KEY MAPPINGS" />
     <None Include="$(MSBuildThisFileDirectory)Windows defender blocks live release.txt" />

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
+//RW - this does not work and is not needed anyway as you can use the JsonPropertyName annotation to map the Json name to a readable property name directly
 namespace AlgoTrader.Shared
 {
     public class Beautifier

@@ -257,9 +257,7 @@ namespace AlgoTrader.Shared
                                 var _gbp = _profit * entry.ExchangeRate;
 
                                 sb.Append(
-                                    "---\t" +
-                                    "\t" +
-                                    "\t" +
+                                    "---\t\t\t\t" +
                                     $"{prevClose.Timestamp:d}\t" +
                                     $"{prevClose.Timestamp:t}\t" +
                                     $"{PriceFormatter.Format(prevClose.Price)}\t" +
@@ -279,18 +277,20 @@ namespace AlgoTrader.Shared
                             }
                             prevClose = close;
 
-
-                            var leverage = close.Leverage == 0 ? 1 : close.Leverage; //just to be safe
+                            var actualLeverage = entry.Leverage;
+                            var calculatedLeverage = order.Leverage; //actual leverage may be clamped, leverage is the calculated leverage
                             var result = close.Result; //already adjusted for fees, result is just difference between entry and close prices
                             var balancePCMove = entry.Balance > 0 ? (close.Balance / entry.Balance - 1) * 100 : 0;
                             var profitLoss = close.Balance - entry.Balance;
                             var pos = close.Position == TradePosition.LONG ? "long" : "short";
-                            var leveragedResult = result * leverage;
+                            var leveragedResult = result * actualLeverage;
+                            
                             var gbp = profitLoss * close.ExchangeRate;
                             sb.Append(
                                 $"{symbolName}\t" +
-                                $"{leverage:F1}\t" +
-                                $"{Math.Abs(entryEquity / leverage).ToString("F")}\t" +
+                                $"{actualLeverage:F1}\t" +
+                                $"{calculatedLeverage:F2}\t" +
+                                $"{Math.Abs(entryEquity / actualLeverage).ToString("F")}\t" +
                                 $"{entry.Timestamp:d}\t" +
                                 $"{entry.Timestamp:t}\t" +
                                 $"{PriceFormatter.Format(entry.Price)}\t" +

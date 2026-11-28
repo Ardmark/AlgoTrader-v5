@@ -1173,7 +1173,7 @@ namespace AlgoTrader.Shared
                         Canvas.SetLeft(symbolText, 10);
                     }
 
-                    var paused = !MainObj.exchangeConnector.IsConnected ? "CONNECTION PAUSED\n" : "";
+                    var paused = !MainObj.exchangeDataProcessor.IsConnected ? "CONNECTION PAUSED\n" : "";
                     var hideWaiting = Chart.showOnlyActiveTrade == false ? "\nShowing only active trades" : string.Empty;
                     var hideClosed = Chart.showClosedTrades == false ? "\nClosed trades hidden" : string.Empty;
                     var hideAll = Chart.showTrades == false ? "\nAll trades hidden" : string.Empty;

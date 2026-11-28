@@ -60,7 +60,7 @@ namespace AlgoTrader.Shared
         public static readonly Dictionary<string, List<DisplayPanel>> displayPanelsForSymbol = new Dictionary<string, List<DisplayPanel>>();
         public static IMainViewModel mainViewModel;
         public static TradeEngine visibleTradeEngine;
-        public static ExchangeConnector exchangeConnector;
+        public static ExchangeDataProcessor exchangeDataProcessor;
         public static Canvas chart_Canvas, indicator1_Canvas, sidePanel_Canvas;
         public static string processName;
         public static bool invertChart;
@@ -155,10 +155,15 @@ namespace AlgoTrader.Shared
         public static Dictionary<string, _SymbolDataItem> lastItemsAdded = new Dictionary<string, _SymbolDataItem>();
         #endregion
 
+        internal static void ConnectionPaused()
+        {
+            mainViewModel.SetItemPrice(new _SymbolDataItem { Close = -1 });
+        }
+
         #region Init
         static Grid _panelsContainer;
         static DateTime startTime = DateTime.UtcNow;
-        public static void Setup(Grid panelsContainer, Canvas chartCanvas, Canvas timeBarCanvas, params Canvas[] indicatorCanvases)
+        public static async void Setup(Grid panelsContainer, Canvas chartCanvas, Canvas timeBarCanvas, params Canvas[] indicatorCanvases)
         {
             _panelsContainer = panelsContainer;
 
@@ -898,6 +903,17 @@ namespace AlgoTrader.Shared
             allItems = null;
 
             #endregion
+                
+            switch (TradeEngine.EXCHANGE)
+            {
+                case ExchangeId.BINANCE_SPOT:
+                case ExchangeId.BINANCE_MARGIN:
+                    {
+                        exchangeDataProcessor = new ExchangeDataProcessorBinance();
+                        await exchangeDataProcessor.OpenConnection();
+                        break;
+                    }
+            }
 
             //finish any UI init here
             Application.Current.Dispatcher.Invoke(() =>
@@ -905,7 +921,7 @@ namespace AlgoTrader.Shared
                 //can only run a DispatcherTimer from this thread, so InitConnector here.
                 //launch the exchange connector last, to allow db etc. to fully initialise
                 //must be done outside of initialisation task, or connection will be dropped
-                exchangeConnector = new ExchangeConnector();
+                exchangeDataProcessor.InitCountdownTimer();
 
                 mainViewModel.SetTimeframeMenuState(TimeFrame);
                 mainViewModel.SetInitialTime(timeFrame);
@@ -1063,11 +1079,6 @@ namespace AlgoTrader.Shared
             }
         }
 
-        public static void RefreshConnector()
-        {
-            exchangeConnector.RestartConnection();
-        }
-
         public static void SetupSidePanel(Canvas sidePanelCanvas)
         {
             sidePanel_Canvas = sidePanelCanvas;
@@ -1216,7 +1227,7 @@ namespace AlgoTrader.Shared
                 if (timeDiff > 10 && !isRefreshing)
                 {
                     isRefreshing = true;
-                    RefreshConnector();
+                    exchangeDataProcessor.OpenConnectionSynchronous();
                     LogConnection.WriteLine($"Data delay at {DateTime.UtcNow:g}, {timeDiff:0} seconds behind real time. Refreshing connection.");
                 }
 #endif
@@ -1633,7 +1644,7 @@ namespace AlgoTrader.Shared
         {
             try
             {
-                exchangeConnector?.CloseConnection();
+                exchangeDataProcessor?.CloseConnection();
             }
             catch { }
         }

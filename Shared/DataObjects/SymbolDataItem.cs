@@ -21,7 +21,7 @@ namespace AlgoTrader.Shared
         #region Init
         public _SymbolDataItem() { }
 
-        public _SymbolDataItem(ExchangeConnector.FeedDataItem item)
+        public _SymbolDataItem(ExchangeDataProcessor.FeedDataItem item)
         {
             High = Low = Open = Close = item.price;
             Timestamp = item.timestamp;
@@ -88,7 +88,7 @@ namespace AlgoTrader.Shared
 
         }
 
-        internal void Update(ExchangeConnector.FeedDataItem item)
+        internal void Update(ExchangeDataProcessor.FeedDataItem item)
         {
             if (High < item.price)
             {

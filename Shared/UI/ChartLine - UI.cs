@@ -335,6 +335,8 @@ namespace AlgoTrader.Shared
                                     tradeEngine.UpdateUIList(chartLine);
                                     if (Stop != null && Stop.ItemStatus == TradeItemStatus.OPEN && Stop.GlobalStatus == TradeGlobalStatus.ACTIVE && Stop.TradeExchangeStatus == TradeExchangeStatus.ENTERED_ON_EXCHANGE)
                                     {
+                                        (Stop.Price, _) = GetPriceAtTime(tradeEngine.currentDataItem.Timestamp, true);
+                                        tradeEngine.SetUpdateRequest(Stop);
                                         tradeEngine.SetStopOnExchange_Synchronised(true);
                                     }
                                 }

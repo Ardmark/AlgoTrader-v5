@@ -62,7 +62,20 @@ namespace AlgoTrader.Live.ViewModels
             var p= timeDiff.TotalSeconds < 1 ? $"{timeDiff.TotalMilliseconds:0.0} ms " : $"{timeDiff.TotalSeconds:0} sec ";
             //var s = item.Close == 0 ? WAITING_TEXT : $"{PriceFormatter.Format(item.Close)}, {p} lag"; //0 is just a flag for initialisation, see MainObj.ItemUpdated()
             //var s = $"{PriceFormatter.Format(item.Close)}";
-            var s = item.Close == 0 ? WAITING_TEXT : item.Close.ToString("0.00");
+
+            var s = string.Empty;
+            switch (item.Close)
+            {
+                case 0:
+                    s = WAITING_TEXT;
+                    break;
+                case -1:
+                    s = "Paused...";
+                    break;
+                default:
+                    s = item.Close.ToString();
+                    break;
+            }
 
             SetProperty("CurrentPrice", s);
         }
@@ -375,7 +388,7 @@ namespace AlgoTrader.Live.ViewModels
 
         #region Connection
         ICommand connectionCommand, restartCommand, backupDBCommand;
-        public ICommand ConnectionCommand => connectionCommand ??= new CommandHandler1(() => ToggleConnection(), true);
+        public ICommand ConnectionCommand => connectionCommand ??= new CommandHandler1(async() => await ToggleConnection(), true);
         public ICommand RestartCommand => restartCommand ??= new CommandHandler1(() => RestartConnection(), true);
         public ICommand BackupDBCommand => backupDBCommand ??= new CommandHandler1(async () => await MainObj.BackupDB(), true);
         #endregion
@@ -1394,18 +1407,18 @@ namespace AlgoTrader.Live.ViewModels
             MainObj.DrawImmediate();
         }
 
-        private void ToggleConnection()
+        private async Task ToggleConnection()
         {
             OnMouseUp(); //to stop drag
 
-            if (MainObj.exchangeConnector.IsConnected)
+            if (MainObj.exchangeDataProcessor.IsConnected)
             {
                 AlertDialog.ShowCallback("Pause data feed", "Are you sure?", (_) =>
                 {
-                    bool ret = MainObj.exchangeConnector.ToggleConnection();
-                    string title = ret ? "Pause connection" : "Start connection";
+                    var ret = MainObj.exchangeDataProcessor.ToggleConnection();
+                    string title = ret.Result ? "Pause connection" : "Start connection";
                     SetProperty("ConnectionMenuTitle", title);
-                    if (ret == false)
+                    if (ret.Result == false)
                     {
                         SetProperty("CountDownText", "PAUSED");
                     }
@@ -1414,7 +1427,7 @@ namespace AlgoTrader.Live.ViewModels
             }
             else
             {
-                MainObj.exchangeConnector.RestartConnection();
+                await MainObj.exchangeDataProcessor.OpenConnection();
                 SetProperty("ConnectionMenuTitle", "Pause connection");
                 MainObj.DrawCurrentDispatcher();
             }
@@ -1427,7 +1440,7 @@ namespace AlgoTrader.Live.ViewModels
 
             AlertDialog.ShowCallback("This will restart data feed", "Restart connection", (_) =>
             {
-                MainObj.exchangeConnector.RestartConnection();
+                MainObj.exchangeDataProcessor.OpenConnectionSynchronous();
                 SetProperty("ConnectionMenuTitle", "Pause connection");
             });
         }
@@ -1521,7 +1534,6 @@ namespace AlgoTrader.Live.ViewModels
 
         void SynchStopsWithExchange()
         {
-            Shared.Logging.LogConnection.WriteLine("Killing ExchangeConnector and restarting connection.");
             MainObj.visibleTradeEngine.SynchStopsWithExchange_synchronised();
             SetProperty("CurrentPrice", "Waiting..."); //does nothing here as it is immediately overwritten with previous price
         }

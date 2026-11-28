@@ -1,16 +1,11 @@
 using AlgoTrader.Shared.Enums;
 using AlgoTrader.Shared.Logging;
 using AlgoTrader.Shared.MovingAverages;
-using Microsoft.Xaml.Behaviors.Media;
-
-//using OpenExchangeRates;
+using OpenExchangeRates;
 using System.Data.Entity;
-using System.Diagnostics;
-using System.Security.Permissions;
 using System.Timers;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 using Brushes = System.Windows.Media.Brushes;
 
 namespace AlgoTrader.Shared
@@ -23,8 +18,11 @@ namespace AlgoTrader.Shared
         public const string TRADE_SOUND = "universfield-new-notification-09-352705.wav";
         public static Dictionary<string, System.Media.SoundPlayer> Players = [];
         static System.Timers.Timer soundTimer = null;
-        public static void PlaySound(string soundFile)
+        public void PlaySound(string soundFile)
         {
+            /*
+             * For a range of other good alert sounds, browse the Windows/Media folder 
+             * */
             try
             {
                 var path = new Uri(System.IO.Path.Combine(System.AppDomain.CurrentDomain.BaseDirectory, "Media", ALERT_SOUND));
@@ -47,11 +45,10 @@ namespace AlgoTrader.Shared
 
                 try
                 {
-                    soundTimer = new System.Timers.Timer(60 * 60* 1000) //mins * secs * ms
-                    {
-                        Enabled = true
-                    };
+                    var playTime = IsWithinTradingHours() ? 60 * 60 * 1000 : 5 * 1000; //1 hour if within trading hours, 5 seconds if outside of trading hours
+                    soundTimer = new System.Timers.Timer(playTime);
                     soundTimer.Elapsed += new System.Timers.ElapsedEventHandler(SoundTimer_Elapsed);
+                    soundTimer.Start();
 
                 }
                 catch { }
@@ -186,7 +183,6 @@ namespace AlgoTrader.Shared
         public static bool AUTO_EXTEND_LINES { get; set; } = true;
 
         #endregion
-
 
         public enum Side
         {
@@ -830,7 +826,7 @@ namespace AlgoTrader.Shared
                         {
                             LogTrades.WriteLine(string.Format("Close order for {0} timed out at {1}", Close.SymbolName, DateTime.UtcNow));
 
-                            MainObj.exchangeConnector.RestartConnection();
+                            await MainObj.exchangeDataProcessor.OpenConnection();
                             redrawRequired = true;
 
                             //with Binance, the stops sometimes do not get re-added after removal, during the update loop
@@ -1001,7 +997,7 @@ namespace AlgoTrader.Shared
                                     {
                                         redrawRequired = true;
                                         trade.TradeExecutionStatus = TradeExecutionStatus.OK;
-                                        MainObj.exchangeConnector.RestartConnection();
+                                        MainObj.exchangeDataProcessor.OpenConnectionSynchronous();
                                     }
                                 }
                                 break;
@@ -1043,12 +1039,12 @@ namespace AlgoTrader.Shared
                 {
                     if (PriceCrossesLine(line))
                     {
-                        //line.AlertEnabled = false;
-                        //line.Type = LineType.NONE;
-                        //SetUpdateRequest(line);
+                        line.AlertEnabled = false;
+                        line.Type = LineType.NONE;
+                        SetUpdateRequest(line);
 
                         PlaySound(ALERT_SOUND);
-                        //redrawRequired = true;
+                        redrawRequired = true;
                         
                     }
                 }
@@ -1069,39 +1065,6 @@ namespace AlgoTrader.Shared
         }
 
         #endregion
-
-
-        public bool PriceCrossesLine(_ChartLine chartLine)
-        {
-            (double currLinePrice, bool isWithinLine) = chartLine.GetPriceAtTime(currentDataItem.Timestamp, true);
-
-            if (!isWithinLine && TradeEngine.AUTO_EXTEND_LINES) //outside of line
-            {
-                //project line forward
-                // - this will not immediately redraw, as this method only returns entry indicated or not, does not return a redraw flag
-                chartLine.Extend(currentDataItem.Timestamp, TimeFrame);
-                SetUpdateRequest(chartLine);
-            }
-
-            var prevItemPrice = Results.Last().Close;
-
-            var currItemPrice = currentDataItem.Close;
-            if (currItemPrice == -1)
-            {
-                return false;
-            }
-
-            return (prevItemPrice <= currLinePrice && currItemPrice > currLinePrice) || (prevItemPrice >= currLinePrice && currItemPrice < currLinePrice);
-        }
-
-        public (double, double) GetPrevCurrPrices(_Trade order)
-        {
-            //the Close of the current data item will come directly from the exchange, but there may have been a higher high between this and the prior sent data item
-            //so must check the high (and low)
-            double currItemPrice = currentDataItem.Close;// GetMaxValue(order.Position);
-            var prevItemPrice = Results.Last().GetMinValue(order.Position);
-            return (prevItemPrice, currItemPrice);
-        }
 
         #region Enter trade
 
@@ -1322,6 +1285,7 @@ namespace AlgoTrader.Shared
             //if a stop line is present, the leverage will be calculated from that, base on the range of stop values and leverages
             // for the timeframe. If no stop line is present, the leverage will be whatever is currently set in the UI
             Leverage = Stop != null ? CalculateLeverageFromPercent(stopPercent, Order.Position) : Leverage;
+            var calculatedLeverage = Leverage;
             LogTrades.WriteLine($"Leverage calculated as {Leverage}");
             if (Order.Position == TradePosition.LONG) {
                 if (Leverage < MIN_ALLOWED_LEVERAGE_LONG) {
@@ -1369,9 +1333,11 @@ namespace AlgoTrader.Shared
             Entry.Id = 0; //so it will get added
             Entry.Equity = netBalanceQuote;
             Entry.TradeReference = Order.TradeReference;//shared with all trades in this group
-            Entry.Leverage = Order.Leverage = Leverage; //leverage may have been changed by max borrow amount
+            Entry.Leverage = Leverage;//leverage may have been changed by max borrow amount
             Entry.Balance = netBalanceQuote;
 
+            Order.Leverage = calculatedLeverage; //recording this separately as the actual leverage may be clamped, but want to see this in the summary
+             
             #endregion
 
             #region Place order
@@ -1519,6 +1485,7 @@ namespace AlgoTrader.Shared
                 if (Close == null)
                 {
                     Close = Order.Clone();
+                    Close.Leverage = Entry.Leverage; //Entry leverage is actual used (clamped), Order leverage is the calculated leverage.
                     Close.ItemId = _Trade.GetNewTradeId(); //set the client-assigned Id (could wait for the binance-assigned one instead) but this way, can query status even if no confirmation yet received
                     Close.Action = TradeAction.CLOSE;
                     Close.Timestamp = GetTimeStamp();
@@ -2059,37 +2026,65 @@ namespace AlgoTrader.Shared
         // to block but that does not work here. Just leave everything async.
         async Task<double> GetConversionRate(string tradeId)
         {
-            /* OpenExchangeRates is temporarily removed
-             * The reason is for alligner, can't have any other dependencies in the project, and this is a third party library. 
-             * Just copy the library back into the solution, add it to the project, and add the using statement at the top of this file.
-            */
 
-            //try
-            //{
-            //    using var client = new OpenExchangeRatesClient("51581f4479b84a29921ca25369900524");
-            //    var latestRatesResponse = await client.GetLatestRatesAsync();
-            //    var gbp = latestRatesResponse.Rates.FirstOrDefault(x => x.Key == "GBP").Value;
+            try
+            {
+                using var client = new OpenExchangeRatesClient("51581f4479b84a29921ca25369900524");
+                var latestRatesResponse = await client.GetLatestRatesAsync();
+                var gbp = latestRatesResponse.Rates.FirstOrDefault(x => x.Key == "GBP").Value;
 
-            //    using DataContext db = new(); //Close can drop out of context after the await method call above
-            //    var trade = db.Trades.FirstOrDefault(x => x.ItemId == tradeId);
-            //    if (trade != null)
-            //    {
-            //        trade.ExchangeRate = (double)gbp;
-            //        db.SaveChanges();
-            //    }
+                using DataContext db = new(); //Close can drop out of context after the await method call above
+                var trade = db.Trades.FirstOrDefault(x => x.ItemId == tradeId);
+                if (trade != null)
+                {
+                    trade.ExchangeRate = (double)gbp;
+                    db.SaveChanges();
+                }
 
-            //    return (double)gbp;
-            //}
-            //catch (Exception ex)
-            //{
-            //    LogTrades.WriteLine($"Failed to get currency conversion rate: {ex}");
-            //    return 0;
-            //}
+                return (double)gbp;
+            }
+            catch (Exception ex)
+            {
+                LogTrades.WriteLine($"Failed to get currency conversion rate: {ex}");
+                return 0;
+            }
             return 0;
         }
         #endregion
 
         #region Utility methods
+
+        public bool PriceCrossesLine(_ChartLine chartLine)
+        {
+            (double currLinePrice, bool isWithinLine) = chartLine.GetPriceAtTime(currentDataItem.Timestamp, true);
+
+            if (!isWithinLine && TradeEngine.AUTO_EXTEND_LINES) //outside of line
+            {
+                //project line forward
+                // - this will not immediately redraw, as this method only returns entry indicated or not, does not return a redraw flag
+                chartLine.Extend(currentDataItem.Timestamp, TimeFrame);
+                SetUpdateRequest(chartLine);
+            }
+
+            var prevItemPrice = Results.Last().Close;
+
+            var currItemPrice = currentDataItem.Close;
+            if (currItemPrice == -1)
+            {
+                return false;
+            }
+
+            return (prevItemPrice <= currLinePrice && currItemPrice > currLinePrice) || (prevItemPrice >= currLinePrice && currItemPrice < currLinePrice);
+        }
+
+        public (double, double) GetPrevCurrPrices(_Trade order)
+        {
+            //the Close of the current data item will come directly from the exchange, but there may have been a higher high between this and the prior sent data item
+            //so must check the high (and low)
+            double currItemPrice = currentDataItem.Close;// GetMaxValue(order.Position);
+            var prevItemPrice = Results.Last().GetMinValue(order.Position);
+            return (prevItemPrice, currItemPrice);
+        }
 
         public bool IsWithinTradingHours()
         {

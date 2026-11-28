@@ -1,9 +1,10 @@
 ﻿using AlgoTrader.Shared.Enums;
 using AlgoTrader.Shared.Interfaces;
 using AlgoTrader.Shared.Logging;
-using Newtonsoft.Json;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using static AlgoTrader.Shared.ExchangeConnection.ExchangeDataProcessorBinance;
 
 namespace AlgoTrader.Shared
@@ -91,11 +92,27 @@ namespace AlgoTrader.Shared
 
         #region Binance data classes (JSON deserializes into these directly)
 
+        //protected static T Deserialize<T>(JsonNode jsonNode)
+        //{
+        //    return JsonConvert.DeserializeObject<T>(jsonNode.ToString());
+        //}
+
         protected static T Deserialize<T>(JsonNode jsonNode)
         {
-            return JsonConvert.DeserializeObject<T>(jsonNode.ToString());
+            try
+            {
+                return JsonSerializer.Deserialize<T>(jsonNode, new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true,
+                    NumberHandling = JsonNumberHandling.AllowReadingFromString
+                });
+            }
+            catch (Exception ex)
+            {
+                LogTrades.WriteLine($"Failed to deserialize JSON: {ex}");
+                return default;
+            }
         }
-
         #region Exchange info data
         //ExchangeInfo, global
         public class ExchangeInfoData
@@ -190,11 +207,11 @@ namespace AlgoTrader.Shared
             public List<BalanceData> Balances { get; set; }
             public List<string> Permissions { get; set; }
             public bool CanTrade { get; set; }
-            public bool MakerCommission { get; set; }
+            public double MakerCommission { get; set; }
             public string AccountType { get; set; }
 
             //unused here so not filled
-            public bool TakerCommission { get; set; }
+            public double TakerCommission { get; set; }
             public bool CanWidthdraw { get; set; }
             public bool CanDeposit { get; set; }
             public long UpdateTime { get; set; } //won't convert to DateTime from javascript format
@@ -339,7 +356,8 @@ namespace AlgoTrader.Shared
             List<OrderData> orders = [];
             foreach (var v in jsonArray)
             {
-                orders.Add(JsonConvert.DeserializeObject<OrderData>(v.ToString()));
+                //orders.Add(JsonConvert.DeserializeObject<OrderData>(v.ToString()));
+                orders.Add(Deserialize<OrderData>(v));
             }
             return orders;
         }
@@ -566,7 +584,7 @@ namespace AlgoTrader.Shared
                 var ret = Deserialize<NewOCOData>(binanceAPI.NewOcoAsync(data).Result);
 
                 var stopResponse = ret.OrderReports.FirstOrDefault(x => x.Type == "STOP_LOSS" && x.Status == "NEW");
-                if (stopResponse != null)
+                if (stopResponse != null && stopResponse.Status != "NEW") //returns NEW on testnet
                 {
                     //presumably if the TakeProfit was rejected, the entire list would fail so there would be no stop anyway
                     LogConnection.WriteLine($"Stop (OCO) order had status of: {stopResponse.Status}");
