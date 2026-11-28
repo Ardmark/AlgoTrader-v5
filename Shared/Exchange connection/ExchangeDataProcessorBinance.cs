@@ -226,7 +226,7 @@ namespace AlgoTrader.Shared.ExchangeConnection
                             var isFinal = captureData.Kline.IsFinal;
                             currentSymbolDataItem.Update(captureData.Symbol, item, isFinal);
                             MainObj.ItemUpdated(currentSymbolDataItem, captureData.Symbol, isFinal);
-                            if (!isFinal) //maybe 10 per minute of these
+                            if (!isFinal) 
                             {
                                 if (!countDownStarted)
                                 {
@@ -243,11 +243,13 @@ namespace AlgoTrader.Shared.ExchangeConnection
                                 {
                                     if (MainObj.WRITE_TO_DB)
                                     {
-                                        bool block = itemsToSave.Count > 1;
-                                        if (block)
-                                        {
-                                            LogConnection.WriteLine($"Adding block of {itemsToSave.Count} data items for {captureData.Symbol}...");
-                                        }
+                                        //don't log this, if the interval is 5min, the final candle is sent at the end of the interval,
+                                        // so you have 5 candles every save. So you will continually get log messages this way.
+                                        //bool block = itemsToSave.Count > 1;
+                                        //if (block)
+                                        //{
+                                        //    LogConnection.WriteLine($"Adding block of {itemsToSave.Count} data items for {captureData.Symbol}...");
+                                        //}
 
                                         //db.Configuration.AutoDetectChangesEnabled = false; //speeds up entity framework but not used here
 
