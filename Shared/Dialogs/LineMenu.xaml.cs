@@ -1,5 +1,5 @@
-﻿using System;
-using System.Windows;
+﻿using System.Windows;
+using Point = System.Windows.Point;
 
 namespace AlgoTrader.Shared.Windows
 {
@@ -21,6 +21,11 @@ namespace AlgoTrader.Shared.Windows
         {
             base.OnActivated(e);
             lineMenuImpl.SetPosition(e, this);
+        }
+
+        private void MenuItem_Click(object sender, RoutedEventArgs e)
+        {
+
         }
     }
 }

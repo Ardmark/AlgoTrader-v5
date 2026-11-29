@@ -26,6 +26,8 @@
   <ItemGroup>
     <Compile Remove="BinanceRest.cs" />
     <Compile Remove="BinanceWebSocket.cs" />
+    <Compile Remove="Windows\LineMenu.xaml.cs" />
+    <Compile Remove="Windows\LineMenuLeftClick.xaml.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -59,18 +61,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="BinanceWebSocket.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="EntityFramework" Version="6.5.1" />
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.135" />
     <PackageReference Include="System.ValueTuple" Version="4.5.0" />
   </ItemGroup>
 
   <ItemGroup>
-    <Page Include="Windows\LineMenu.xaml" />
-    <Page Include="Windows\LineMenuLeftClick.xaml" />
     <Page Include="Windows\MainWindow.xaml" />
   </ItemGroup>
 

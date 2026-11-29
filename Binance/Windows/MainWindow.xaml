@@ -242,7 +242,7 @@
 
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="280" />
-                        <ColumnDefinition Width="420"/>
+                        <ColumnDefinition Width="380"/>
                         <ColumnDefinition/>
                     </Grid.ColumnDefinitions>
 

@@ -19,13 +19,13 @@
         <MenuItem Header="Order: Line Break (Long)"     Command="{Binding MenuItem0_Command}"></MenuItem>
         <MenuItem Header="Order: Line Break (Short)"    Command="{Binding MenuItem1_Command}"></MenuItem>
         <Separator></Separator>
-        <MenuItem Header="Flip Stop"                    Command="{Binding MenuItem2_Command}"></MenuItem>
-        <MenuItem Header="Dead Stop"                    Command="{Binding MenuItem3_Command}"></MenuItem>
+        <MenuItem Header="Set alert"                    Command="{Binding MenuItem5_Command}"></MenuItem>
+        <MenuItem Header="Remove alert"                 Command="{Binding MenuItem6_Command}"></MenuItem>
         <Separator></Separator>
-        <MenuItem Header="Waiting Stop"                 Command="{Binding MenuItem4_Command}"></MenuItem>
+        <MenuItem Header="Stop"                         Command="{Binding MenuItem2_Command}"></MenuItem>
         <Separator></Separator>
-        <MenuItem Header="Take Profit"                  Command="{Binding MenuItem5_Command}"></MenuItem>
+        <MenuItem Header="Take Profit"                  Command="{Binding MenuItem3_Command}"></MenuItem>
         <Separator></Separator>
-        <MenuItem Header="Delete line"                  Command="{Binding MenuItem6_Command}"></MenuItem>
+        <MenuItem Header="Delete line"                  Command="{Binding MenuItem4_Command}"></MenuItem>
     </Menu>
 </Window>

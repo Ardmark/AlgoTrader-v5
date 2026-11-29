@@ -9,6 +9,12 @@
     <Import_RootNamespace>Shared</Import_RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Dialogs\LineMenu.xaml.cs">
+      <DependentUpon>LineMenu.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="$(MSBuildThisFileDirectory)Dialogs\LineMenuLeftClick.xaml.cs">
+      <DependentUpon>LineMenuLeftClick.xaml</DependentUpon>
+    </Compile>
     <Compile Include="$(MSBuildThisFileDirectory)Exchange connection\BinanceWebSocket.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)DataContext.cs" />
     <Compile Include="..\Shared\Exchange connection\BinanceIsolatedMarginAPI.cs" />
@@ -113,6 +119,12 @@
     <Page Include="$(MSBuildThisFileDirectory)Dialogs\AlertDialog.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Dialogs\LineMenu.xaml">
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="$(MSBuildThisFileDirectory)Dialogs\LineMenuLeftClick.xaml">
+      <SubType>Designer</SubType>
     </Page>
     <Page Include="$(MSBuildThisFileDirectory)Dialogs\LineMenuShiftClick.xaml">
       <SubType>Designer</SubType>
