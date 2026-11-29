@@ -19,7 +19,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)DataContext.cs" />
     <Compile Include="..\Shared\Exchange connection\BinanceIsolatedMarginAPI.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Exchange connection\BinanceSpotAPI.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)interfaces\IBinanceAPI.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interfaces\IBinanceAPI.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Trading\TradeEngine\TradeEngineBinance.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Trading\TradeEngine\TradeEngineBinanceIsolatedMargin.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)UI\DrawingBase.cs" />
@@ -66,14 +66,14 @@
     <Compile Include="$(MSBuildThisFileDirectory)Exchange connection\BinanceAPI.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Exchange connection\ExchangeDataProcessor.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Exchange connection\ExchangeDataProcessorBinance.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)helpers\MouseBehaviour.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)helpers\CommandHandlers.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)helpers\ExtensionMethods.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)helpers\LinearRegression.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)helpers\Log.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)helpers\PriceFormatter.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)helpers\SpreadsheetBuilder.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)interfaces\IMainViewModel.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Helpers\MouseBehaviour.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Helpers\CommandHandlers.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Helpers\ExtensionMethods.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Helpers\LinearRegression.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Helpers\Log.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Helpers\PriceFormatter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Helpers\SpreadsheetBuilder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Interfaces\IMainViewModel.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)MainObj - UI.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)MainObj.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)Trading\TradeEngine\TradeEngineBinanceSpot.cs" />
@@ -169,12 +169,18 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="$(MSBuildThisFileDirectory)Exchange connection\Testnet login.txt" />
-    <Content Include="$(MSBuildThisFileDirectory)media\alarm-clock-ringing-01.mp3" />
-    <Content Include="$(MSBuildThisFileDirectory)media\alarm-clock-ringing-02 .mp3" />
+    <Content Include="$(MSBuildThisFileDirectory)Media\alarm-clock-ringing-01.mp3" />
+    <Content Include="$(MSBuildThisFileDirectory)Media\alarm-clock-ringing-02 .mp3" />
+    <Content Include="$(MSBuildThisFileDirectory)Media\dragon-studio-alert-444816.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="$(MSBuildThisFileDirectory)Media\universfield-new-notification-09-352705.wav">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)Exchange connection\Example.cs" />
-    <None Include="$(MSBuildThisFileDirectory)helpers\Directory.Build.props" />
+    <None Include="$(MSBuildThisFileDirectory)Helpers\Directory.Build.props" />
     <None Include="$(MSBuildThisFileDirectory)KEY MAPPINGS" />
     <None Include="$(MSBuildThisFileDirectory)Windows defender blocks live release.txt" />
   </ItemGroup>
