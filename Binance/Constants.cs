@@ -43,7 +43,7 @@ namespace AlgoTrader.Windows
               //{ timeframe, stop }
               // these values are calculated against the MIN_LEVERAGE
               // e.g. for a stop of 1%, the leverage will be 5 on 5-min
-                { 5, 1 },
+                { 5, 1.5 },
                 { 60, 2.7 },
             };           
             TradeEngine.MIN_LEVERAGE = new Dictionary<double, double>

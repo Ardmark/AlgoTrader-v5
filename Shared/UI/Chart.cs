@@ -1,5 +1,6 @@
 ﻿using AlgoTrader.Shared.Enums;
 using Shared.Drawings;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -914,8 +915,19 @@ namespace AlgoTrader.Shared
                                                 }
 
                                                 text += " Stop ";
+                                                var _stopLine = visibleLines.FirstOrDefault(x => x.StopId == trade.Id);
 
-                                                double stopPricePC = -MainObj.GetPriceDiff(orderPriceNow, trade.Price, order.Position) * 100;
+                                                double stopPricePC = 0;
+                                                if (_stopLine != null)
+                                                {
+                                                    (var stopLinePrice, _) = _stopLine.GetPriceAtTime(DateTime.UtcNow, true);
+                                                    Debug.WriteLine(stopLinePrice);
+                                                    stopPricePC = -MainObj.GetPriceDiff(orderPriceNow, stopLinePrice, order.Position) * 100;
+                                                }
+                                                else
+                                                {
+                                                    stopPricePC = -MainObj.GetPriceDiff(orderPriceNow, trade.Price, order.Position) * 100;
+                                                }
                                                 if (entry == null)
                                                 {
                                                     //will add this in when it breaks the entry line

@@ -333,7 +333,7 @@ namespace AlgoTrader.Shared
                                 {
                                     SetLineStartAndEnd(order_entry);
                                     tradeEngine.UpdateUIList(chartLine);
-                                    if (Stop != null && Stop.ItemStatus == TradeItemStatus.OPEN && Stop.GlobalStatus == TradeGlobalStatus.ACTIVE && Stop.TradeExchangeStatus == TradeExchangeStatus.ENTERED_ON_EXCHANGE)
+                                    if (order_entry.Action == TradeAction.ENTRY && Stop != null && Stop.ItemStatus == TradeItemStatus.OPEN && Stop.GlobalStatus == TradeGlobalStatus.ACTIVE)
                                     {
                                         (Stop.Price, _) = GetPriceAtTime(tradeEngine.currentDataItem.Timestamp, true);
                                         tradeEngine.SetUpdateRequest(Stop);
